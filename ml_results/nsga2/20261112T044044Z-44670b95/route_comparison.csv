@@ -1,0 +1,13 @@
+route_id,stop_sequence,travel_time_minutes,distance_km,cost_inr,congestion_score,pareto_rank,crowding_distance
+R1,Krishnankovil → Sivakasi → Virudhunagar → Aruppukottai → Madurai → Trichy → Salem → Bengaluru,579.0,326.0,376.66,10.11,0,
+R2,Krishnankovil → Sivakasi → Virudhunagar → Aruppukottai → Madurai → Trichy → Salem → Bengaluru,579.0,326.0,376.66,10.11,0,
+R3,Krishnankovil → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,409.0,232.67,332.5,12.71,0,
+R4,Krishnankovil → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,409.0,232.67,332.5,12.71,0,
+R5,Krishnankovil → Sivakasi → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,484.0,262.67,351.67,12.25,0,0.990665
+R6,Krishnankovil → Virudhunagar → Aruppukottai → Madurai → Trichy → Salem → Bengaluru,549.0,316.0,374.99,10.14,0,1.374271
+R7,Krishnankovil → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,454.0,252.67,350.0,12.37,0,0.994516
+R8,Krishnankovil → Sivakasi → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,484.0,262.67,351.67,12.25,0,1.452592
+R9,Krishnankovil → Watrap → Srivilliputhur → Tirumangalam → Madurai → Trichy → Salem → Bengaluru,569.0,319.34,371.66,10.51,0,0.748414
+R10,Krishnankovil → Watrap → Srivilliputhur → Tirumangalam → Madurai → Trichy → Salem → Bengaluru,569.0,319.34,371.66,10.51,0,0.874822
+R11,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,439.0,242.67,334.17,12.56,0,0.394511
+R12,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,439.0,242.67,334.17,12.56,0,0.611543

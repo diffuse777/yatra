@@ -1,0 +1,2768 @@
+{
+  "run_id": "20261114T123737Z-21c4d4fb",
+  "trained_at": "2026-11-14T12:37:37.595600+00:00",
+  "task": "Self-supervised directed transport link prediction",
+  "configuration": {
+    "hidden_dim": 32,
+    "embedding_dim": 16,
+    "dropout": 0.2,
+    "learning_rate": 0.01,
+    "epochs": 80,
+    "early_stopping_patience": 12,
+    "random_seed": 42,
+    "input_dim": 4,
+    "layers": 2,
+    "optimizer": "Adam",
+    "loss": "BCEWithLogitsLoss"
+  },
+  "training_summary": {
+    "epochs_completed": 36,
+    "best_epoch": 24,
+    "best_validation_loss": 0.4868497,
+    "final_training_loss": 0.39090768,
+    "final_validation_loss": 0.52185374,
+    "duration_seconds": 2.4021
+  },
+  "metrics": {
+    "roc_auc": 0.69898,
+    "average_precision": 0.811072,
+    "accuracy": 0.678571,
+    "precision": 0.692308,
+    "recall": 0.642857,
+    "f1": 0.666667,
+    "confusion_matrix": [
+      [
+        10,
+        4
+      ],
+      [
+        5,
+        9
+      ]
+    ],
+    "threshold": 0.5
+  },
+  "curve_data": {
+    "roc_curve": [
+      {
+        "false_positive_rate": 0.0,
+        "true_positive_rate": 0.0
+      },
+      {
+        "false_positive_rate": 0.0,
+        "true_positive_rate": 0.07142857
+      },
+      {
+        "false_positive_rate": 0.0,
+        "true_positive_rate": 0.57142857
+      },
+      {
+        "false_positive_rate": 0.21428571,
+        "true_positive_rate": 0.57142857
+      },
+      {
+        "false_positive_rate": 0.21428571,
+        "true_positive_rate": 0.64285714
+      },
+      {
+        "false_positive_rate": 0.5,
+        "true_positive_rate": 0.64285714
+      },
+      {
+        "false_positive_rate": 0.5,
+        "true_positive_rate": 0.71428571
+      },
+      {
+        "false_positive_rate": 0.85714286,
+        "true_positive_rate": 0.71428571
+      },
+      {
+        "false_positive_rate": 0.85714286,
+        "true_positive_rate": 0.92857143
+      },
+      {
+        "false_positive_rate": 0.92857143,
+        "true_positive_rate": 0.92857143
+      },
+      {
+        "false_positive_rate": 0.92857143,
+        "true_positive_rate": 1.0
+      },
+      {
+        "false_positive_rate": 1.0,
+        "true_positive_rate": 1.0
+      }
+    ],
+    "precision_recall_curve": [
+      {
+        "recall": 1.0,
+        "precision": 0.5
+      },
+      {
+        "recall": 1.0,
+        "precision": 0.51851852
+      },
+      {
+        "recall": 0.92857143,
+        "precision": 0.5
+      },
+      {
+        "recall": 0.92857143,
+        "precision": 0.52
+      },
+      {
+        "recall": 0.85714286,
+        "precision": 0.5
+      },
+      {
+        "recall": 0.78571429,
+        "precision": 0.47826087
+      },
+      {
+        "recall": 0.71428571,
+        "precision": 0.45454545
+      },
+      {
+        "recall": 0.71428571,
+        "precision": 0.47619048
+      },
+      {
+        "recall": 0.71428571,
+        "precision": 0.5
+      },
+      {
+        "recall": 0.71428571,
+        "precision": 0.52631579
+      },
+      {
+        "recall": 0.71428571,
+        "precision": 0.55555556
+      },
+      {
+        "recall": 0.71428571,
+        "precision": 0.58823529
+      },
+      {
+        "recall": 0.64285714,
+        "precision": 0.5625
+      },
+      {
+        "recall": 0.64285714,
+        "precision": 0.6
+      },
+      {
+        "recall": 0.64285714,
+        "precision": 0.64285714
+      },
+      {
+        "recall": 0.64285714,
+        "precision": 0.69230769
+      },
+      {
+        "recall": 0.64285714,
+        "precision": 0.75
+      },
+      {
+        "recall": 0.57142857,
+        "precision": 0.72727273
+      },
+      {
+        "recall": 0.57142857,
+        "precision": 0.8
+      },
+      {
+        "recall": 0.57142857,
+        "precision": 0.88888889
+      },
+      {
+        "recall": 0.57142857,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.5,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.42857143,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.35714286,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.28571429,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.21428571,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.14285714,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.07142857,
+        "precision": 1.0
+      },
+      {
+        "recall": 0.0,
+        "precision": 1.0
+      }
+    ]
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.69518989,
+      "validation_loss": 0.68882871
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.68878621,
+      "validation_loss": 0.68243784
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.68231177,
+      "validation_loss": 0.67438173
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6731168,
+      "validation_loss": 0.66507292
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.66538775,
+      "validation_loss": 0.6546911
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.65062076,
+      "validation_loss": 0.64131171
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.64180982,
+      "validation_loss": 0.62417358
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.63349074,
+      "validation_loss": 0.60392207
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.61801142,
+      "validation_loss": 0.58360368
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.6120581,
+      "validation_loss": 0.56746691
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.60082835,
+      "validation_loss": 0.54987067
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.59576041,
+      "validation_loss": 0.53456146
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.59623528,
+      "validation_loss": 0.53048915
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.61012799,
+      "validation_loss": 0.5218733
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.58826172,
+      "validation_loss": 0.5263831
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.57392514,
+      "validation_loss": 0.53142488
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.57211393,
+      "validation_loss": 0.5318163
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.55832428,
+      "validation_loss": 0.5234347
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.53798455,
+      "validation_loss": 0.51671857
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.54843372,
+      "validation_loss": 0.50767791
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.51894307,
+      "validation_loss": 0.49952069
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.51003379,
+      "validation_loss": 0.49162853
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.48427424,
+      "validation_loss": 0.4890255
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.49161178,
+      "validation_loss": 0.4868497
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.47936195,
+      "validation_loss": 0.48956075
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.45483258,
+      "validation_loss": 0.49612781
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.43303677,
+      "validation_loss": 0.51139551
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.42312318,
+      "validation_loss": 0.53321403
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.424844,
+      "validation_loss": 0.55528277
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.40807968,
+      "validation_loss": 0.57751465
+    },
+    {
+      "epoch": 31,
+      "train_loss": 0.41392747,
+      "validation_loss": 0.57768518
+    },
+    {
+      "epoch": 32,
+      "train_loss": 0.40535313,
+      "validation_loss": 0.56397557
+    },
+    {
+      "epoch": 33,
+      "train_loss": 0.41149196,
+      "validation_loss": 0.54723179
+    },
+    {
+      "epoch": 34,
+      "train_loss": 0.3920899,
+      "validation_loss": 0.54297858
+    },
+    {
+      "epoch": 35,
+      "train_loss": 0.40125161,
+      "validation_loss": 0.53207338
+    },
+    {
+      "epoch": 36,
+      "train_loss": 0.39090768,
+      "validation_loss": 0.52185374
+    }
+  ],
+  "predictions": [
+    {
+      "source_id": 9,
+      "source": "Krishnagiri",
+      "destination_id": 22,
+      "destination": "Vellore",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.588603,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 10,
+      "source": "Krishnankovil",
+      "destination_id": 25,
+      "destination": "Virudhunagar",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.757595,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 4,
+      "source": "Dindigul",
+      "destination_id": 13,
+      "destination": "Salem",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.682814,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 0,
+      "source": "Aruppukottai",
+      "destination_id": 25,
+      "destination": "Virudhunagar",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.753382,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 15,
+      "source": "Sivakasi",
+      "destination_id": 25,
+      "destination": "Virudhunagar",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.554852,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 20,
+      "source": "Tirunelveli",
+      "destination_id": 11,
+      "destination": "Madurai",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.194861,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 25,
+      "source": "Virudhunagar",
+      "destination_id": 15,
+      "destination": "Sivakasi",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.428691,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 25,
+      "source": "Virudhunagar",
+      "destination_id": 12,
+      "destination": "Rajapalayam",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.220772,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 11,
+      "source": "Madurai",
+      "destination_id": 0,
+      "destination": "Aruppukottai",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.784944,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 11,
+      "source": "Madurai",
+      "destination_id": 18,
+      "destination": "Tenkasi",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.159329,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 21,
+      "source": "Trichy",
+      "destination_id": 11,
+      "destination": "Madurai",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.511166,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 10,
+      "source": "Krishnankovil",
+      "destination_id": 11,
+      "destination": "Madurai",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.770996,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 25,
+      "source": "Virudhunagar",
+      "destination_id": 14,
+      "destination": "Sattur",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.662841,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 23,
+      "source": "Vijayawada",
+      "destination_id": 7,
+      "destination": "Hyderabad",
+      "actual_connection_label": 1,
+      "predicted_connection_probability": 0.098804,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 2,
+      "source": "Chennai",
+      "destination_id": 12,
+      "destination": "Rajapalayam",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.549297,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 9,
+      "source": "Krishnagiri",
+      "destination_id": 24,
+      "destination": "Villupuram",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.526732,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 1,
+      "source": "Bengaluru",
+      "destination_id": 11,
+      "destination": "Madurai",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.471488,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 14,
+      "source": "Sattur",
+      "destination_id": 6,
+      "destination": "Hosur",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.284442,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 17,
+      "source": "Surandai",
+      "destination_id": 26,
+      "destination": "Watrap",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.236097,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 12,
+      "source": "Rajapalayam",
+      "destination_id": 0,
+      "destination": "Aruppukottai",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.398571,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 2,
+      "source": "Chennai",
+      "destination_id": 25,
+      "destination": "Virudhunagar",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.524023,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 9,
+      "source": "Krishnagiri",
+      "destination_id": 4,
+      "destination": "Dindigul",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.484062,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 25,
+      "source": "Virudhunagar",
+      "destination_id": 8,
+      "destination": "Karur",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.086136,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 14,
+      "source": "Sattur",
+      "destination_id": 5,
+      "destination": "Erode",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.118097,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 9,
+      "source": "Krishnagiri",
+      "destination_id": 5,
+      "destination": "Erode",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.50161,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 22,
+      "source": "Vellore",
+      "destination_id": 12,
+      "destination": "Rajapalayam",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.438608,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 17,
+      "source": "Surandai",
+      "destination_id": 21,
+      "destination": "Trichy",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.282526,
+      "split": "held_out_test"
+    },
+    {
+      "source_id": 20,
+      "source": "Tirunelveli",
+      "destination_id": 12,
+      "destination": "Rajapalayam",
+      "actual_connection_label": 0,
+      "predicted_connection_probability": 0.313827,
+      "split": "held_out_test"
+    }
+  ],
+  "embedding_projection": [
+    {
+      "node_id": 0,
+      "name": "Aruppukottai",
+      "x": -1.838853,
+      "y": 0.524708
+    },
+    {
+      "node_id": 1,
+      "name": "Bengaluru",
+      "x": 0.560833,
+      "y": -1.188908
+    },
+    {
+      "node_id": 2,
+      "name": "Chennai",
+      "x": 0.146297,
+      "y": -1.534449
+    },
+    {
+      "node_id": 3,
+      "name": "Coimbatore",
+      "x": 1.642854,
+      "y": -0.112931
+    },
+    {
+      "node_id": 4,
+      "name": "Dindigul",
+      "x": -0.359853,
+      "y": -0.595962
+    },
+    {
+      "node_id": 5,
+      "name": "Erode",
+      "x": 1.181811,
+      "y": -0.601844
+    },
+    {
+      "node_id": 6,
+      "name": "Hosur",
+      "x": 0.115854,
+      "y": -1.140412
+    },
+    {
+      "node_id": 7,
+      "name": "Hyderabad",
+      "x": 6.427058,
+      "y": 3.896064
+    },
+    {
+      "node_id": 8,
+      "name": "Karur",
+      "x": 0.843356,
+      "y": 0.106726
+    },
+    {
+      "node_id": 9,
+      "name": "Krishnagiri",
+      "x": 0.970249,
+      "y": -1.033033
+    },
+    {
+      "node_id": 10,
+      "name": "Krishnankovil",
+      "x": -2.318214,
+      "y": 1.369641
+    },
+    {
+      "node_id": 11,
+      "name": "Madurai",
+      "x": -2.624114,
+      "y": 0.153569
+    },
+    {
+      "node_id": 12,
+      "name": "Rajapalayam",
+      "x": -0.124297,
+      "y": 0.817163
+    },
+    {
+      "node_id": 13,
+      "name": "Salem",
+      "x": 0.190235,
+      "y": -1.826795
+    },
+    {
+      "node_id": 14,
+      "name": "Sattur",
+      "x": -1.832185,
+      "y": 0.46971
+    },
+    {
+      "node_id": 15,
+      "name": "Sivakasi",
+      "x": -0.974713,
+      "y": 1.119478
+    },
+    {
+      "node_id": 16,
+      "name": "Srivilliputhur",
+      "x": -3.124507,
+      "y": 1.052246
+    },
+    {
+      "node_id": 17,
+      "name": "Surandai",
+      "x": 1.386096,
+      "y": 0.866717
+    },
+    {
+      "node_id": 18,
+      "name": "Tenkasi",
+      "x": 0.794439,
+      "y": 0.782853
+    },
+    {
+      "node_id": 19,
+      "name": "Tirumangalam",
+      "x": -2.569737,
+      "y": 0.611774
+    },
+    {
+      "node_id": 20,
+      "name": "Tirunelveli",
+      "x": 1.386096,
+      "y": 0.866717
+    },
+    {
+      "node_id": 21,
+      "name": "Trichy",
+      "x": 1.271002,
+      "y": -2.082277
+    },
+    {
+      "node_id": 22,
+      "name": "Vellore",
+      "x": 0.870319,
+      "y": -1.589218
+    },
+    {
+      "node_id": 23,
+      "name": "Vijayawada",
+      "x": 1.520111,
+      "y": -1.859897
+    },
+    {
+      "node_id": 24,
+      "name": "Villupuram",
+      "x": 1.421954,
+      "y": -1.147343
+    },
+    {
+      "node_id": 25,
+      "name": "Virudhunagar",
+      "x": -2.525324,
+      "y": 1.092543
+    },
+    {
+      "node_id": 26,
+      "name": "Watrap",
+      "x": -2.436765,
+      "y": 0.98316
+    }
+  ],
+  "graph_information": {
+    "run_id": "20261114T123737Z-21c4d4fb",
+    "task": "Self-supervised directed transport link prediction",
+    "task_reason": "No stop-level historical labels exist: all persisted historical demand rows are System Aggregate. Positive labels are observed service connections; negatives are sampled non-connections.",
+    "node_mapping": {
+      "Aruppukottai": 0,
+      "Bengaluru": 1,
+      "Chennai": 2,
+      "Coimbatore": 3,
+      "Dindigul": 4,
+      "Erode": 5,
+      "Hosur": 6,
+      "Hyderabad": 7,
+      "Karur": 8,
+      "Krishnagiri": 9,
+      "Krishnankovil": 10,
+      "Madurai": 11,
+      "Rajapalayam": 12,
+      "Salem": 13,
+      "Sattur": 14,
+      "Sivakasi": 15,
+      "Srivilliputhur": 16,
+      "Surandai": 17,
+      "Tenkasi": 18,
+      "Tirumangalam": 19,
+      "Tirunelveli": 20,
+      "Trichy": 21,
+      "Vellore": 22,
+      "Vijayawada": 23,
+      "Villupuram": 24,
+      "Virudhunagar": 25,
+      "Watrap": 26
+    },
+    "edges": [
+      {
+        "source": "Krishnankovil",
+        "destination": "Watrap",
+        "source_id": 10,
+        "destination_id": 26,
+        "service_count": 5,
+        "scheduled_minutes_mean": 17.5,
+        "fare_mean": 7.5,
+        "congestion_mean": 24.8,
+        "distance_km_mean": 11.67
+      },
+      {
+        "source": "Krishnankovil",
+        "destination": "Sivakasi",
+        "source_id": 10,
+        "destination_id": 15,
+        "service_count": 8,
+        "scheduled_minutes_mean": 23.75,
+        "fare_mean": 11.0,
+        "congestion_mean": 16.25,
+        "distance_km_mean": 15.835
+      },
+      {
+        "source": "Krishnankovil",
+        "destination": "Srivilliputhur",
+        "source_id": 10,
+        "destination_id": 16,
+        "service_count": 6,
+        "scheduled_minutes_mean": 44.0,
+        "fare_mean": 37.942,
+        "congestion_mean": 23.637,
+        "distance_km_mean": 29.333
+      },
+      {
+        "source": "Krishnankovil",
+        "destination": "Madurai",
+        "source_id": 10,
+        "destination_id": 11,
+        "service_count": 2,
+        "scheduled_minutes_mean": 142.5,
+        "fare_mean": 137.5,
+        "congestion_mean": 15.655,
+        "distance_km_mean": 95.0
+      },
+      {
+        "source": "Krishnankovil",
+        "destination": "Virudhunagar",
+        "source_id": 10,
+        "destination_id": 25,
+        "service_count": 25,
+        "scheduled_minutes_mean": 47.94,
+        "fare_mean": 44.132,
+        "congestion_mean": 23.877,
+        "distance_km_mean": 31.96
+      },
+      {
+        "source": "Watrap",
+        "destination": "Srivilliputhur",
+        "source_id": 26,
+        "destination_id": 16,
+        "service_count": 5,
+        "scheduled_minutes_mean": 17.5,
+        "fare_mean": 7.5,
+        "congestion_mean": 24.8,
+        "distance_km_mean": 11.67
+      },
+      {
+        "source": "Watrap",
+        "destination": "Krishnankovil",
+        "source_id": 26,
+        "destination_id": 10,
+        "service_count": 4,
+        "scheduled_minutes_mean": 17.5,
+        "fare_mean": 7.5,
+        "congestion_mean": 7.0,
+        "distance_km_mean": 11.67
+      },
+      {
+        "source": "Srivilliputhur",
+        "destination": "Watrap",
+        "source_id": 16,
+        "destination_id": 26,
+        "service_count": 4,
+        "scheduled_minutes_mean": 17.5,
+        "fare_mean": 7.5,
+        "congestion_mean": 7.0,
+        "distance_km_mean": 11.67
+      },
+      {
+        "source": "Srivilliputhur",
+        "destination": "Tirumangalam",
+        "source_id": 16,
+        "destination_id": 19,
+        "service_count": 9,
+        "scheduled_minutes_mean": 33.056,
+        "fare_mean": 21.183,
+        "congestion_mean": 17.667,
+        "distance_km_mean": 22.037
+      },
+      {
+        "source": "Srivilliputhur",
+        "destination": "Krishnankovil",
+        "source_id": 16,
+        "destination_id": 10,
+        "service_count": 5,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 18.33,
+        "congestion_mean": 28.728,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Srivilliputhur",
+        "destination": "Virudhunagar",
+        "source_id": 16,
+        "destination_id": 25,
+        "service_count": 3,
+        "scheduled_minutes_mean": 118.833,
+        "fare_mean": 115.057,
+        "congestion_mean": 23.333,
+        "distance_km_mean": 79.223
+      },
+      {
+        "source": "Sivakasi",
+        "destination": "Virudhunagar",
+        "source_id": 15,
+        "destination_id": 25,
+        "service_count": 9,
+        "scheduled_minutes_mean": 39.167,
+        "fare_mean": 31.611,
+        "congestion_mean": 17.556,
+        "distance_km_mean": 26.111
+      },
+      {
+        "source": "Sivakasi",
+        "destination": "Krishnankovil",
+        "source_id": 15,
+        "destination_id": 10,
+        "service_count": 7,
+        "scheduled_minutes_mean": 23.929,
+        "fare_mean": 11.143,
+        "congestion_mean": 24.857,
+        "distance_km_mean": 15.954
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Sivakasi",
+        "source_id": 25,
+        "destination_id": 15,
+        "service_count": 7,
+        "scheduled_minutes_mean": 42.857,
+        "fare_mean": 36.643,
+        "congestion_mean": 20.0,
+        "distance_km_mean": 28.571
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Sattur",
+        "source_id": 25,
+        "destination_id": 14,
+        "service_count": 3,
+        "scheduled_minutes_mean": 37.5,
+        "fare_mean": 22.5,
+        "congestion_mean": 8.0,
+        "distance_km_mean": 25.0
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Madurai",
+        "source_id": 25,
+        "destination_id": 11,
+        "service_count": 26,
+        "scheduled_minutes_mean": 72.212,
+        "fare_mean": 71.93,
+        "congestion_mean": 22.267,
+        "distance_km_mean": 48.141
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Srivilliputhur",
+        "source_id": 25,
+        "destination_id": 16,
+        "service_count": 1,
+        "scheduled_minutes_mean": 142.5,
+        "fare_mean": 92.5,
+        "congestion_mean": 9.09,
+        "distance_km_mean": 95.0
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Rajapalayam",
+        "source_id": 25,
+        "destination_id": 12,
+        "service_count": 3,
+        "scheduled_minutes_mean": 80.0,
+        "fare_mean": 79.167,
+        "congestion_mean": 25.59,
+        "distance_km_mean": 53.333
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Aruppukottai",
+        "source_id": 25,
+        "destination_id": 0,
+        "service_count": 8,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 21.664,
+        "congestion_mean": 25.525,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Virudhunagar",
+        "destination": "Krishnankovil",
+        "source_id": 25,
+        "destination_id": 10,
+        "service_count": 12,
+        "scheduled_minutes_mean": 33.5,
+        "fare_mean": 28.47,
+        "congestion_mean": 26.707,
+        "distance_km_mean": 22.333
+      },
+      {
+        "source": "Tirumangalam",
+        "destination": "Madurai",
+        "source_id": 19,
+        "destination_id": 11,
+        "service_count": 9,
+        "scheduled_minutes_mean": 33.056,
+        "fare_mean": 21.183,
+        "congestion_mean": 17.667,
+        "distance_km_mean": 22.037
+      },
+      {
+        "source": "Tirumangalam",
+        "destination": "Srivilliputhur",
+        "source_id": 19,
+        "destination_id": 16,
+        "service_count": 9,
+        "scheduled_minutes_mean": 33.056,
+        "fare_mean": 21.183,
+        "congestion_mean": 25.516,
+        "distance_km_mean": 22.037
+      },
+      {
+        "source": "Madurai",
+        "destination": "Tirumangalam",
+        "source_id": 11,
+        "destination_id": 19,
+        "service_count": 9,
+        "scheduled_minutes_mean": 33.056,
+        "fare_mean": 21.183,
+        "congestion_mean": 25.516,
+        "distance_km_mean": 22.037
+      },
+      {
+        "source": "Madurai",
+        "destination": "Sattur",
+        "source_id": 11,
+        "destination_id": 14,
+        "service_count": 3,
+        "scheduled_minutes_mean": 37.5,
+        "fare_mean": 22.5,
+        "congestion_mean": 34.667,
+        "distance_km_mean": 25.0
+      },
+      {
+        "source": "Madurai",
+        "destination": "Trichy",
+        "source_id": 11,
+        "destination_id": 21,
+        "service_count": 7,
+        "scheduled_minutes_mean": 175.714,
+        "fare_mean": 184.286,
+        "congestion_mean": 19.321,
+        "distance_km_mean": 117.143
+      },
+      {
+        "source": "Madurai",
+        "destination": "Krishnankovil",
+        "source_id": 11,
+        "destination_id": 10,
+        "service_count": 3,
+        "scheduled_minutes_mean": 147.5,
+        "fare_mean": 145.833,
+        "congestion_mean": 11.77,
+        "distance_km_mean": 98.333
+      },
+      {
+        "source": "Madurai",
+        "destination": "Dindigul",
+        "source_id": 11,
+        "destination_id": 4,
+        "service_count": 14,
+        "scheduled_minutes_mean": 116.0,
+        "fare_mean": 107.631,
+        "congestion_mean": 17.231,
+        "distance_km_mean": 77.334
+      },
+      {
+        "source": "Madurai",
+        "destination": "Virudhunagar",
+        "source_id": 11,
+        "destination_id": 25,
+        "service_count": 7,
+        "scheduled_minutes_mean": 100.714,
+        "fare_mean": 99.5,
+        "congestion_mean": 18.434,
+        "distance_km_mean": 67.143
+      },
+      {
+        "source": "Madurai",
+        "destination": "Aruppukottai",
+        "source_id": 11,
+        "destination_id": 0,
+        "service_count": 11,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 24.695,
+        "congestion_mean": 27.483,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Madurai",
+        "destination": "Salem",
+        "source_id": 11,
+        "destination_id": 13,
+        "service_count": 2,
+        "scheduled_minutes_mean": 152.0,
+        "fare_mean": 193.0,
+        "congestion_mean": 30.91,
+        "distance_km_mean": 101.335
+      },
+      {
+        "source": "Madurai",
+        "destination": "Srivilliputhur",
+        "source_id": 11,
+        "destination_id": 16,
+        "service_count": 1,
+        "scheduled_minutes_mean": 120.0,
+        "fare_mean": 140.0,
+        "congestion_mean": 10.0,
+        "distance_km_mean": 80.0
+      },
+      {
+        "source": "Madurai",
+        "destination": "Tenkasi",
+        "source_id": 11,
+        "destination_id": 18,
+        "service_count": 1,
+        "scheduled_minutes_mean": 105.0,
+        "fare_mean": 113.33,
+        "congestion_mean": 25.0,
+        "distance_km_mean": 70.0
+      },
+      {
+        "source": "Sattur",
+        "destination": "Madurai",
+        "source_id": 14,
+        "destination_id": 11,
+        "service_count": 3,
+        "scheduled_minutes_mean": 37.5,
+        "fare_mean": 22.5,
+        "congestion_mean": 8.0,
+        "distance_km_mean": 25.0
+      },
+      {
+        "source": "Sattur",
+        "destination": "Virudhunagar",
+        "source_id": 14,
+        "destination_id": 25,
+        "service_count": 3,
+        "scheduled_minutes_mean": 37.5,
+        "fare_mean": 22.5,
+        "congestion_mean": 34.667,
+        "distance_km_mean": 25.0
+      },
+      {
+        "source": "Trichy",
+        "destination": "Salem",
+        "source_id": 21,
+        "destination_id": 13,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 95.0,
+        "congestion_mean": 9.09,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Trichy",
+        "destination": "Madurai",
+        "source_id": 21,
+        "destination_id": 11,
+        "service_count": 4,
+        "scheduled_minutes_mean": 148.125,
+        "fare_mean": 156.25,
+        "congestion_mean": 15.633,
+        "distance_km_mean": 98.75
+      },
+      {
+        "source": "Trichy",
+        "destination": "Chennai",
+        "source_id": 21,
+        "destination_id": 2,
+        "service_count": 3,
+        "scheduled_minutes_mean": 145.0,
+        "fare_mean": 175.0,
+        "congestion_mean": 17.223,
+        "distance_km_mean": 96.667
+      },
+      {
+        "source": "Trichy",
+        "destination": "Vellore",
+        "source_id": 21,
+        "destination_id": 22,
+        "service_count": 1,
+        "scheduled_minutes_mean": 150.0,
+        "fare_mean": 180.0,
+        "congestion_mean": 22.22,
+        "distance_km_mean": 100.0
+      },
+      {
+        "source": "Trichy",
+        "destination": "Villupuram",
+        "source_id": 21,
+        "destination_id": 24,
+        "service_count": 1,
+        "scheduled_minutes_mean": 190.0,
+        "fare_mean": 173.33,
+        "congestion_mean": 27.27,
+        "distance_km_mean": 126.67
+      },
+      {
+        "source": "Trichy",
+        "destination": "Vijayawada",
+        "source_id": 21,
+        "destination_id": 23,
+        "service_count": 1,
+        "scheduled_minutes_mean": 320.0,
+        "fare_mean": 316.67,
+        "congestion_mean": 25.0,
+        "distance_km_mean": 213.33
+      },
+      {
+        "source": "Salem",
+        "destination": "Chennai",
+        "source_id": 13,
+        "destination_id": 2,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 95.0,
+        "congestion_mean": 9.09,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Salem",
+        "destination": "Trichy",
+        "source_id": 13,
+        "destination_id": 21,
+        "service_count": 1,
+        "scheduled_minutes_mean": 150.0,
+        "fare_mean": 95.0,
+        "congestion_mean": 13.64,
+        "distance_km_mean": 100.0
+      },
+      {
+        "source": "Salem",
+        "destination": "Hosur",
+        "source_id": 13,
+        "destination_id": 6,
+        "service_count": 5,
+        "scheduled_minutes_mean": 146.5,
+        "fare_mean": 147.334,
+        "congestion_mean": 15.61,
+        "distance_km_mean": 97.668
+      },
+      {
+        "source": "Salem",
+        "destination": "Dindigul",
+        "source_id": 13,
+        "destination_id": 4,
+        "service_count": 7,
+        "scheduled_minutes_mean": 136.5,
+        "fare_mean": 133.429,
+        "congestion_mean": 17.204,
+        "distance_km_mean": 91.0
+      },
+      {
+        "source": "Salem",
+        "destination": "Bengaluru",
+        "source_id": 13,
+        "destination_id": 1,
+        "service_count": 6,
+        "scheduled_minutes_mean": 133.5,
+        "fare_mean": 145.612,
+        "congestion_mean": 20.53,
+        "distance_km_mean": 89.0
+      },
+      {
+        "source": "Salem",
+        "destination": "Madurai",
+        "source_id": 13,
+        "destination_id": 11,
+        "service_count": 2,
+        "scheduled_minutes_mean": 166.25,
+        "fare_mean": 206.25,
+        "congestion_mean": 15.0,
+        "distance_km_mean": 110.835
+      },
+      {
+        "source": "Salem",
+        "destination": "Vellore",
+        "source_id": 13,
+        "destination_id": 22,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 137.5,
+        "congestion_mean": 15.0,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Salem",
+        "destination": "Erode",
+        "source_id": 13,
+        "destination_id": 5,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 137.5,
+        "congestion_mean": 10.0,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Chennai",
+        "destination": "Salem",
+        "source_id": 2,
+        "destination_id": 13,
+        "service_count": 1,
+        "scheduled_minutes_mean": 150.0,
+        "fare_mean": 95.0,
+        "congestion_mean": 13.64,
+        "distance_km_mean": 100.0
+      },
+      {
+        "source": "Chennai",
+        "destination": "Dindigul",
+        "source_id": 2,
+        "destination_id": 4,
+        "service_count": 1,
+        "scheduled_minutes_mean": 142.5,
+        "fare_mean": 92.5,
+        "congestion_mean": 9.09,
+        "distance_km_mean": 95.0
+      },
+      {
+        "source": "Chennai",
+        "destination": "Vellore",
+        "source_id": 2,
+        "destination_id": 22,
+        "service_count": 3,
+        "scheduled_minutes_mean": 138.333,
+        "fare_mean": 170.277,
+        "congestion_mean": 15.557,
+        "distance_km_mean": 92.223
+      },
+      {
+        "source": "Chennai",
+        "destination": "Trichy",
+        "source_id": 2,
+        "destination_id": 21,
+        "service_count": 2,
+        "scheduled_minutes_mean": 146.25,
+        "fare_mean": 175.0,
+        "congestion_mean": 16.11,
+        "distance_km_mean": 97.5
+      },
+      {
+        "source": "Dindigul",
+        "destination": "Chennai",
+        "source_id": 4,
+        "destination_id": 2,
+        "service_count": 1,
+        "scheduled_minutes_mean": 142.5,
+        "fare_mean": 92.5,
+        "congestion_mean": 18.18,
+        "distance_km_mean": 95.0
+      },
+      {
+        "source": "Dindigul",
+        "destination": "Madurai",
+        "source_id": 4,
+        "destination_id": 11,
+        "service_count": 12,
+        "scheduled_minutes_mean": 112.5,
+        "fare_mean": 101.375,
+        "congestion_mean": 20.035,
+        "distance_km_mean": 75.0
+      },
+      {
+        "source": "Dindigul",
+        "destination": "Salem",
+        "source_id": 4,
+        "destination_id": 13,
+        "service_count": 9,
+        "scheduled_minutes_mean": 136.611,
+        "fare_mean": 136.038,
+        "congestion_mean": 15.49,
+        "distance_km_mean": 91.074
+      },
+      {
+        "source": "Dindigul",
+        "destination": "Karur",
+        "source_id": 4,
+        "destination_id": 8,
+        "service_count": 4,
+        "scheduled_minutes_mean": 63.0,
+        "fare_mean": 47.5,
+        "congestion_mean": 20.91,
+        "distance_km_mean": 42.0
+      },
+      {
+        "source": "Hosur",
+        "destination": "Bengaluru",
+        "source_id": 6,
+        "destination_id": 1,
+        "service_count": 5,
+        "scheduled_minutes_mean": 146.5,
+        "fare_mean": 147.334,
+        "congestion_mean": 15.61,
+        "distance_km_mean": 97.668
+      },
+      {
+        "source": "Hosur",
+        "destination": "Salem",
+        "source_id": 6,
+        "destination_id": 13,
+        "service_count": 8,
+        "scheduled_minutes_mean": 138.5,
+        "fare_mean": 144.979,
+        "congestion_mean": 15.054,
+        "distance_km_mean": 92.334
+      },
+      {
+        "source": "Bengaluru",
+        "destination": "Hosur",
+        "source_id": 1,
+        "destination_id": 6,
+        "service_count": 8,
+        "scheduled_minutes_mean": 138.5,
+        "fare_mean": 144.979,
+        "congestion_mean": 15.054,
+        "distance_km_mean": 92.334
+      },
+      {
+        "source": "Bengaluru",
+        "destination": "Salem",
+        "source_id": 1,
+        "destination_id": 13,
+        "service_count": 1,
+        "scheduled_minutes_mean": 180.0,
+        "fare_mean": 186.67,
+        "congestion_mean": 30.0,
+        "distance_km_mean": 120.0
+      },
+      {
+        "source": "Bengaluru",
+        "destination": "Krishnagiri",
+        "source_id": 1,
+        "destination_id": 9,
+        "service_count": 1,
+        "scheduled_minutes_mean": 130.0,
+        "fare_mean": 193.33,
+        "congestion_mean": 30.0,
+        "distance_km_mean": 86.67
+      },
+      {
+        "source": "Rajapalayam",
+        "destination": "Virudhunagar",
+        "source_id": 12,
+        "destination_id": 25,
+        "service_count": 4,
+        "scheduled_minutes_mean": 71.25,
+        "fare_mean": 66.875,
+        "congestion_mean": 22.803,
+        "distance_km_mean": 47.5
+      },
+      {
+        "source": "Tenkasi",
+        "destination": "Surandai",
+        "source_id": 18,
+        "destination_id": 17,
+        "service_count": 3,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 17.5,
+        "congestion_mean": 10.667,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Tenkasi",
+        "destination": "Madurai",
+        "source_id": 18,
+        "destination_id": 11,
+        "service_count": 1,
+        "scheduled_minutes_mean": 126.0,
+        "fare_mean": 136.0,
+        "congestion_mean": 15.0,
+        "distance_km_mean": 84.0
+      },
+      {
+        "source": "Tenkasi",
+        "destination": "Tirunelveli",
+        "source_id": 18,
+        "destination_id": 20,
+        "service_count": 2,
+        "scheduled_minutes_mean": 118.5,
+        "fare_mean": 121.665,
+        "congestion_mean": 30.68,
+        "distance_km_mean": 79.0
+      },
+      {
+        "source": "Surandai",
+        "destination": "Tirunelveli",
+        "source_id": 17,
+        "destination_id": 20,
+        "service_count": 3,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 17.5,
+        "congestion_mean": 10.667,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Surandai",
+        "destination": "Tenkasi",
+        "source_id": 17,
+        "destination_id": 18,
+        "service_count": 3,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 17.5,
+        "congestion_mean": 34.0,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Tirunelveli",
+        "destination": "Surandai",
+        "source_id": 20,
+        "destination_id": 17,
+        "service_count": 3,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 17.5,
+        "congestion_mean": 34.0,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Tirunelveli",
+        "destination": "Tenkasi",
+        "source_id": 20,
+        "destination_id": 18,
+        "service_count": 1,
+        "scheduled_minutes_mean": 126.0,
+        "fare_mean": 136.0,
+        "congestion_mean": 15.0,
+        "distance_km_mean": 84.0
+      },
+      {
+        "source": "Tirunelveli",
+        "destination": "Madurai",
+        "source_id": 20,
+        "destination_id": 11,
+        "service_count": 1,
+        "scheduled_minutes_mean": 132.0,
+        "fare_mean": 130.0,
+        "congestion_mean": 36.36,
+        "distance_km_mean": 88.0
+      },
+      {
+        "source": "Karur",
+        "destination": "Coimbatore",
+        "source_id": 8,
+        "destination_id": 3,
+        "service_count": 4,
+        "scheduled_minutes_mean": 63.0,
+        "fare_mean": 47.5,
+        "congestion_mean": 20.91,
+        "distance_km_mean": 42.0
+      },
+      {
+        "source": "Karur",
+        "destination": "Dindigul",
+        "source_id": 8,
+        "destination_id": 4,
+        "service_count": 4,
+        "scheduled_minutes_mean": 63.0,
+        "fare_mean": 47.5,
+        "congestion_mean": 27.725,
+        "distance_km_mean": 42.0
+      },
+      {
+        "source": "Coimbatore",
+        "destination": "Karur",
+        "source_id": 3,
+        "destination_id": 8,
+        "service_count": 4,
+        "scheduled_minutes_mean": 63.0,
+        "fare_mean": 47.5,
+        "congestion_mean": 27.725,
+        "distance_km_mean": 42.0
+      },
+      {
+        "source": "Coimbatore",
+        "destination": "Erode",
+        "source_id": 3,
+        "destination_id": 5,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 137.5,
+        "congestion_mean": 15.0,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Aruppukottai",
+        "destination": "Madurai",
+        "source_id": 0,
+        "destination_id": 11,
+        "service_count": 8,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 21.664,
+        "congestion_mean": 25.525,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Aruppukottai",
+        "destination": "Virudhunagar",
+        "source_id": 0,
+        "destination_id": 25,
+        "service_count": 11,
+        "scheduled_minutes_mean": 30.0,
+        "fare_mean": 24.695,
+        "congestion_mean": 27.483,
+        "distance_km_mean": 20.0
+      },
+      {
+        "source": "Vellore",
+        "destination": "Chennai",
+        "source_id": 22,
+        "destination_id": 2,
+        "service_count": 3,
+        "scheduled_minutes_mean": 138.333,
+        "fare_mean": 170.277,
+        "congestion_mean": 22.407,
+        "distance_km_mean": 92.223
+      },
+      {
+        "source": "Vellore",
+        "destination": "Trichy",
+        "source_id": 22,
+        "destination_id": 21,
+        "service_count": 1,
+        "scheduled_minutes_mean": 150.0,
+        "fare_mean": 180.0,
+        "congestion_mean": 16.67,
+        "distance_km_mean": 100.0
+      },
+      {
+        "source": "Vellore",
+        "destination": "Krishnagiri",
+        "source_id": 22,
+        "destination_id": 9,
+        "service_count": 1,
+        "scheduled_minutes_mean": 130.0,
+        "fare_mean": 193.33,
+        "congestion_mean": 20.0,
+        "distance_km_mean": 86.67
+      },
+      {
+        "source": "Vellore",
+        "destination": "Salem",
+        "source_id": 22,
+        "destination_id": 13,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 137.5,
+        "congestion_mean": 10.0,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Villupuram",
+        "destination": "Chennai",
+        "source_id": 24,
+        "destination_id": 2,
+        "service_count": 1,
+        "scheduled_minutes_mean": 190.0,
+        "fare_mean": 173.33,
+        "congestion_mean": 27.27,
+        "distance_km_mean": 126.67
+      },
+      {
+        "source": "Vijayawada",
+        "destination": "Hyderabad",
+        "source_id": 23,
+        "destination_id": 7,
+        "service_count": 1,
+        "scheduled_minutes_mean": 320.0,
+        "fare_mean": 316.67,
+        "congestion_mean": 25.0,
+        "distance_km_mean": 213.33
+      },
+      {
+        "source": "Krishnagiri",
+        "destination": "Bengaluru",
+        "source_id": 9,
+        "destination_id": 1,
+        "service_count": 1,
+        "scheduled_minutes_mean": 130.0,
+        "fare_mean": 193.33,
+        "congestion_mean": 20.0,
+        "distance_km_mean": 86.67
+      },
+      {
+        "source": "Krishnagiri",
+        "destination": "Vellore",
+        "source_id": 9,
+        "destination_id": 22,
+        "service_count": 1,
+        "scheduled_minutes_mean": 130.0,
+        "fare_mean": 193.33,
+        "congestion_mean": 30.0,
+        "distance_km_mean": 86.67
+      },
+      {
+        "source": "Erode",
+        "destination": "Salem",
+        "source_id": 5,
+        "destination_id": 13,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 137.5,
+        "congestion_mean": 15.0,
+        "distance_km_mean": 90.0
+      },
+      {
+        "source": "Erode",
+        "destination": "Coimbatore",
+        "source_id": 5,
+        "destination_id": 3,
+        "service_count": 1,
+        "scheduled_minutes_mean": 135.0,
+        "fare_mean": 137.5,
+        "congestion_mean": 10.0,
+        "distance_km_mean": 90.0
+      }
+    ],
+    "split": {
+      "train": [
+        [
+          18,
+          17
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          21,
+          23
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          25,
+          10
+        ],
+        [
+          20,
+          18
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          19,
+          11
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          25,
+          11
+        ],
+        [
+          14,
+          25
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          16,
+          19
+        ],
+        [
+          15,
+          10
+        ],
+        [
+          20,
+          17
+        ],
+        [
+          21,
+          2
+        ],
+        [
+          17,
+          20
+        ],
+        [
+          2,
+          22
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          13,
+          5
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          13,
+          2
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          13,
+          4
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          0,
+          11
+        ],
+        [
+          16,
+          26
+        ],
+        [
+          21,
+          13
+        ],
+        [
+          22,
+          21
+        ],
+        [
+          10,
+          16
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          21,
+          24
+        ],
+        [
+          13,
+          6
+        ],
+        [
+          11,
+          19
+        ],
+        [
+          13,
+          22
+        ],
+        [
+          11,
+          21
+        ],
+        [
+          26,
+          16
+        ],
+        [
+          26,
+          10
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          18,
+          11
+        ],
+        [
+          22,
+          9
+        ],
+        [
+          16,
+          10
+        ],
+        [
+          12,
+          25
+        ],
+        [
+          19,
+          16
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          16,
+          25
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          10,
+          26
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "validation": [
+        [
+          2,
+          21
+        ],
+        [
+          22,
+          13
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          24,
+          2
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          11,
+          25
+        ],
+        [
+          22,
+          2
+        ]
+      ],
+      "test": [
+        [
+          9,
+          22
+        ],
+        [
+          10,
+          25
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          0,
+          25
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          20,
+          11
+        ],
+        [
+          25,
+          15
+        ],
+        [
+          25,
+          12
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          11,
+          18
+        ],
+        [
+          21,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          25,
+          14
+        ],
+        [
+          23,
+          7
+        ]
+      ]
+    },
+    "training_adjacency_edges": [
+      [
+        18,
+        17
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        21,
+        23
+      ],
+      [
+        11,
+        16
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        17,
+        18
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        25,
+        10
+      ],
+      [
+        20,
+        18
+      ],
+      [
+        11,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        13
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        25,
+        11
+      ],
+      [
+        14,
+        25
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        5,
+        13
+      ],
+      [
+        16,
+        19
+      ],
+      [
+        15,
+        10
+      ],
+      [
+        20,
+        17
+      ],
+      [
+        21,
+        2
+      ],
+      [
+        17,
+        20
+      ],
+      [
+        2,
+        22
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        13,
+        5
+      ],
+      [
+        10,
+        15
+      ],
+      [
+        13,
+        2
+      ],
+      [
+        13,
+        21
+      ],
+      [
+        13,
+        4
+      ],
+      [
+        14,
+        11
+      ],
+      [
+        11,
+        14
+      ],
+      [
+        25,
+        0
+      ],
+      [
+        13,
+        11
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        16,
+        26
+      ],
+      [
+        21,
+        13
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        25,
+        16
+      ],
+      [
+        21,
+        24
+      ],
+      [
+        13,
+        6
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        13,
+        22
+      ],
+      [
+        11,
+        21
+      ],
+      [
+        26,
+        16
+      ],
+      [
+        26,
+        10
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        18,
+        11
+      ],
+      [
+        22,
+        9
+      ],
+      [
+        16,
+        10
+      ],
+      [
+        12,
+        25
+      ],
+      [
+        19,
+        16
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        13,
+        1
+      ],
+      [
+        16,
+        25
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        2,
+        13
+      ],
+      [
+        10,
+        26
+      ],
+      [
+        4,
+        8
+      ]
+    ],
+    "features": {
+      "names": [
+        "train_out_degree",
+        "train_in_degree",
+        "train_incident_service_count",
+        "train_mean_scheduled_minutes"
+      ],
+      "raw_values": [
+        [
+          1.0,
+          1.0,
+          16.0,
+          30.0
+        ],
+        [
+          3.0,
+          3.0,
+          22.0,
+          143.08333333333334
+        ],
+        [
+          3.0,
+          3.0,
+          10.0,
+          142.22216666666665
+        ],
+        [
+          1.0,
+          2.0,
+          6.0,
+          111.0
+        ],
+        [
+          2.0,
+          4.0,
+          31.0,
+          110.58333333333333
+        ],
+        [
+          2.0,
+          2.0,
+          4.0,
+          135.0
+        ],
+        [
+          1.0,
+          2.0,
+          18.0,
+          143.83333333333334
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          1.0,
+          12.0,
+          63.0
+        ],
+        [
+          1.0,
+          2.0,
+          3.0,
+          130.0
+        ],
+        [
+          3.0,
+          4.0,
+          47.0,
+          27.16842857142857
+        ],
+        [
+          5.0,
+          6.0,
+          83.0,
+          86.1170909090909
+        ],
+        [
+          1.0,
+          0.0,
+          4.0,
+          71.25
+        ],
+        [
+          8.0,
+          4.0,
+          28.0,
+          144.8125
+        ],
+        [
+          2.0,
+          1.0,
+          9.0,
+          37.5
+        ],
+        [
+          1.0,
+          1.0,
+          15.0,
+          23.8395
+        ],
+        [
+          4.0,
+          5.0,
+          43.0,
+          61.82722222222222
+        ],
+        [
+          2.0,
+          2.0,
+          12.0,
+          30.0
+        ],
+        [
+          2.0,
+          2.0,
+          8.0,
+          78.0
+        ],
+        [
+          2.0,
+          2.0,
+          36.0,
+          33.056
+        ],
+        [
+          2.0,
+          1.0,
+          7.0,
+          62.0
+        ],
+        [
+          4.0,
+          3.0,
+          15.0,
+          180.8162857142857
+        ],
+        [
+          2.0,
+          2.0,
+          6.0,
+          138.33325
+        ],
+        [
+          0.0,
+          1.0,
+          1.0,
+          320.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0,
+          190.0
+        ],
+        [
+          4.0,
+          3.0,
+          57.0,
+          72.25642857142857
+        ],
+        [
+          2.0,
+          2.0,
+          18.0,
+          17.5
+        ]
+      ],
+      "scaler": {
+        "feature_names": [
+          "train_out_degree",
+          "train_in_degree",
+          "train_incident_service_count",
+          "train_mean_scheduled_minutes"
+        ],
+        "means": [
+          2.3076923076923075,
+          2.3076923076923075,
+          19.692307692307693,
+          99.35380279442779
+        ],
+        "stds": [
+          1.658758357911371,
+          1.3803352649943355,
+          19.30478065695173,
+          67.09874741130953
+        ]
+      },
+      "note": "Features and adjacency use training edges only; validation/test positives are excluded."
+    },
+    "edge_features": [
+      "service_count",
+      "scheduled_minutes_mean",
+      "fare_mean",
+      "congestion_mean",
+      "distance_km_mean"
+    ],
+    "provenance": {
+      "connections": "REAL DATA: service stop sequences from project CSV/database",
+      "schedule_minutes": "REAL DATA: listed service schedules",
+      "fare": "REAL DATA where listed",
+      "distance": "ESTIMATED DATA: inherited scheduled-duration \u00d7 40 km/h estimate",
+      "congestion": "REAL DATA where seat availability exists; otherwise ESTIMATED DATA baseline"
+    },
+    "graph_statistics": {
+      "total_nodes": 27,
+      "total_unique_directed_edges": 86,
+      "connected_components_undirected": 1,
+      "average_node_degree": 6.3704,
+      "maximum_node_degree": 20,
+      "minimum_node_degree": 1,
+      "density_directed": 0.122507,
+      "isolated_nodes": [],
+      "average_clustering_coefficient_undirected": 0.983607,
+      "node_degree": [
+        {
+          "node_id": 0,
+          "name": "Aruppukottai",
+          "degree": 4
+        },
+        {
+          "node_id": 1,
+          "name": "Bengaluru",
+          "degree": 6
+        },
+        {
+          "node_id": 2,
+          "name": "Chennai",
+          "degree": 9
+        },
+        {
+          "node_id": 3,
+          "name": "Coimbatore",
+          "degree": 4
+        },
+        {
+          "node_id": 4,
+          "name": "Dindigul",
+          "degree": 8
+        },
+        {
+          "node_id": 5,
+          "name": "Erode",
+          "degree": 4
+        },
+        {
+          "node_id": 6,
+          "name": "Hosur",
+          "degree": 4
+        },
+        {
+          "node_id": 7,
+          "name": "Hyderabad",
+          "degree": 1
+        },
+        {
+          "node_id": 8,
+          "name": "Karur",
+          "degree": 4
+        },
+        {
+          "node_id": 9,
+          "name": "Krishnagiri",
+          "degree": 4
+        },
+        {
+          "node_id": 10,
+          "name": "Krishnankovil",
+          "degree": 10
+        },
+        {
+          "node_id": 11,
+          "name": "Madurai",
+          "degree": 20
+        },
+        {
+          "node_id": 12,
+          "name": "Rajapalayam",
+          "degree": 2
+        },
+        {
+          "node_id": 13,
+          "name": "Salem",
+          "degree": 16
+        },
+        {
+          "node_id": 14,
+          "name": "Sattur",
+          "degree": 4
+        },
+        {
+          "node_id": 15,
+          "name": "Sivakasi",
+          "degree": 4
+        },
+        {
+          "node_id": 16,
+          "name": "Srivilliputhur",
+          "degree": 9
+        },
+        {
+          "node_id": 17,
+          "name": "Surandai",
+          "degree": 4
+        },
+        {
+          "node_id": 18,
+          "name": "Tenkasi",
+          "degree": 6
+        },
+        {
+          "node_id": 19,
+          "name": "Tirumangalam",
+          "degree": 4
+        },
+        {
+          "node_id": 20,
+          "name": "Tirunelveli",
+          "degree": 5
+        },
+        {
+          "node_id": 21,
+          "name": "Trichy",
+          "degree": 10
+        },
+        {
+          "node_id": 22,
+          "name": "Vellore",
+          "degree": 8
+        },
+        {
+          "node_id": 23,
+          "name": "Vijayawada",
+          "degree": 2
+        },
+        {
+          "node_id": 24,
+          "name": "Villupuram",
+          "degree": 2
+        },
+        {
+          "node_id": 25,
+          "name": "Virudhunagar",
+          "degree": 14
+        },
+        {
+          "node_id": 26,
+          "name": "Watrap",
+          "degree": 4
+        }
+      ]
+    },
+    "sample_counts": {
+      "train": {
+        "positive": 60,
+        "negative": 60,
+        "total": 120
+      },
+      "validation": {
+        "positive": 12,
+        "negative": 12,
+        "total": 24
+      },
+      "test": {
+        "positive": 14,
+        "negative": 14,
+        "total": 28
+      }
+    }
+  },
+  "evaluation_information": {
+    "split_method": "Random directed-edge split with fixed seed: 70% train, 15% validation, 15% test. Test/validation positive edges are removed from message-passing adjacency.",
+    "evaluation_set": "Held-out positive service connections + equal number of non-connection negatives.",
+    "metric_notes": "Metrics describe structural link reconstruction, not passenger demand, crowd, travel time, or route recommendations."
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "generation": 1,
+    "pareto_front_size": 12,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.569655
+  },
+  {
+    "generation": 2,
+    "pareto_front_size": 12,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.561116
+  },
+  {
+    "generation": 3,
+    "pareto_front_size": 12,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.517137
+  }
+]

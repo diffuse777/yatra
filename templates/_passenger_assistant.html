@@ -1,0 +1,28 @@
+<section class="ys-assistant" aria-label="Yatra Saarthi passenger assistance">
+    <button class="ys-assistant-toggle" type="button" data-ys-assistant-toggle aria-expanded="false" aria-controls="ys-assistant-panel" aria-label="Open Saarthi AI travel assistant">
+        <span class="ys-assistant-bus" aria-hidden="true"><i class="bi bi-bus-front-fill"></i><span class="ys-assistant-wheel ys-assistant-wheel-left"></span><span class="ys-assistant-wheel ys-assistant-wheel-right"></span></span>
+        <span class="ys-assistant-toggle-label"><strong>SAARTHI AI</strong><small>Travel assistant</small></span>
+    </button>
+    <div id="ys-assistant-panel" class="ys-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="ys-assistant-title" hidden>
+        <header class="ys-assistant-header">
+            <div><p class="ys-assistant-kicker">SAARTHI AI</p><h2 id="ys-assistant-title">Travel support, based on current data</h2></div>
+            <button class="ys-assistant-close" type="button" data-ys-assistant-close aria-label="Close assistant"><i class="bi bi-x-lg"></i></button>
+        </header>
+        <div class="ys-assistant-body" data-ys-assistant-log aria-live="polite">
+            <div class="ys-assistant-message ys-assistant-bot">Ask about a bus route, displayed fare, seat availability, or how to use the planner.</div>
+        </div>
+        <div class="ys-assistant-prompts" aria-label="Suggested questions">
+            <button type="button" data-ys-assistant-prompt="Bus timings from Madurai to Chennai">Madurai to Chennai buses</button>
+            <button type="button" data-ys-assistant-prompt="Fare from Krishnankovil to Madurai">Check a fare</button>
+            <button type="button" data-ys-assistant-prompt="Weather in Bengaluru">Check weather</button>
+            <button type="button" data-ys-assistant-prompt="Famous places in Srivilliputhur">Explore a destination</button>
+            <button type="button" data-ys-assistant-prompt="How do I use the travel planner?">How to plan a trip</button>
+        </div>
+        <form class="ys-assistant-form" data-ys-assistant-form>
+            <label class="visually-hidden" for="ys-assistant-input">Ask Saarthi AI</label>
+            <input id="ys-assistant-input" name="message" maxlength="500" autocomplete="off" placeholder="Ask a travel question…" required>
+            <button type="submit" class="btn btn-primary" aria-label="Send question"><i class="bi bi-arrow-up"></i></button>
+        </form>
+        <p class="ys-assistant-disclaimer">Uses current Yatra Saarthi records. It does not process ticket bookings, payments, cancellations, or refunds.</p>
+    </div>
+</section>

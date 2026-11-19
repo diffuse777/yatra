@@ -1,0 +1,17 @@
+{
+  "run_id": "20261112T044044Z-44670b95",
+  "optimization_timestamp": "2026-11-12T04:40:44.083071+00:00",
+  "source": "Krishnankovil",
+  "destination": "Bengaluru",
+  "network": {
+    "available_transport_nodes": 27,
+    "available_connections": 390,
+    "available_route_records": 144,
+    "data_classification": {
+      "schedule_time": "REAL DATA",
+      "fare": "REAL DATA where listed",
+      "distance": "ESTIMATED DATA: scheduled duration \u00d7 40 km/h",
+      "congestion": "REAL DATA where seat availability exists; otherwise ESTIMATED DATA: 50% baseline"
+    }
+  }
+}

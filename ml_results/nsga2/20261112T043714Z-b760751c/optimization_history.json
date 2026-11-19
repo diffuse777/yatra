@@ -1,0 +1,182 @@
+[
+  {
+    "generation": 1,
+    "pareto_front_size": 33,
+    "best_normalized_objective_score": 0.224313,
+    "average_normalized_objective_score": 0.416532
+  },
+  {
+    "generation": 2,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.482796
+  },
+  {
+    "generation": 3,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.553839
+  },
+  {
+    "generation": 4,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.54894
+  },
+  {
+    "generation": 5,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.54894
+  },
+  {
+    "generation": 6,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.54894
+  },
+  {
+    "generation": 7,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.493437
+  },
+  {
+    "generation": 8,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.496275
+  },
+  {
+    "generation": 9,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.499113
+  },
+  {
+    "generation": 10,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.503371
+  },
+  {
+    "generation": 11,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.507628
+  },
+  {
+    "generation": 12,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 13,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 14,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 15,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 16,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 17,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 18,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 19,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 20,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 21,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 22,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 23,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 24,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 25,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 26,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 27,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 28,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 29,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  },
+  {
+    "generation": 30,
+    "pareto_front_size": 40,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.509047
+  }
+]

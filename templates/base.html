@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/yatra-saarthi-2-logo.png') }}?v=1">
     <title>{% block title %}Yatra Saarthi Admin{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
@@ -281,9 +282,11 @@
             font-size: 0.88rem;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}?v=2">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <a class="ys-skip-link" href="#main-content">Skip to main content</a>
 
     <!-- ── Top Bar ── -->
     <div class="top-bar">
@@ -307,6 +310,7 @@
             </span>
         </div>
         <div class="top-right">
+            <button class="btn btn-sm btn-outline-light ys-menu-toggle" type="button" data-ys-sidebar-toggle aria-label="Toggle navigation" aria-expanded="false"><i class="bi bi-list"></i></button>
             <span class="ip-badge"><i class="bi bi-pc-display me-1"></i>{{ request.remote_addr }}</span>
             <a href="{{ url_for('passengers_home') }}" class="passenger-btn">
                 <i class="bi bi-person-walking"></i> Passenger View
@@ -392,7 +396,7 @@
     </nav>
 
     <!-- ── Main Content ── -->
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
             <div class="modal fade" id="flashResultModal" tabindex="-1" aria-labelledby="flashResultModalLabel" aria-hidden="true" data-bs-backdrop="static">
@@ -428,9 +432,13 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% include "_passenger_assistant.html" %}
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/ui.js') }}?v=2"></script>
+    <script src="{{ url_for('static', filename='js/passenger-assistant.js') }}?v=1"></script>
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css"/>
     <script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>

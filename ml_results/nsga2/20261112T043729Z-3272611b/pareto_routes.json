@@ -1,0 +1,345 @@
+[
+  {
+    "route_id": "P1",
+    "stop_sequence": [
+      "Krishnankovil",
+      "Sivakasi",
+      "Virudhunagar",
+      "Madurai",
+      "Trichy",
+      "Salem",
+      "Bengaluru"
+    ],
+    "travel_time_minutes": 549.0,
+    "distance_km": 316.0,
+    "cost_inr": 367.5,
+    "congestion_score": 9.45,
+    "pareto_rank": 0,
+    "crowding_distance": null,
+    "services": [
+      {
+        "service_number": "58B",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "58B",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "58M",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "15F",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "15F",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "KPN-101",
+        "operator": "KPN Travels"
+      }
+    ],
+    "data_provenance": {
+      "time": [
+        "REAL DATA: scheduled service duration"
+      ],
+      "distance": [
+        "ESTIMATED DATA: scheduled duration \u00d7 40 km/h (no distance field)"
+      ],
+      "cost": [
+        "REAL DATA: listed service fare"
+      ],
+      "congestion": [
+        "REAL DATA: service seat availability / total seats"
+      ]
+    }
+  },
+  {
+    "route_id": "P2",
+    "stop_sequence": [
+      "Krishnankovil",
+      "Virudhunagar",
+      "Madurai",
+      "Trichy",
+      "Salem",
+      "Bengaluru"
+    ],
+    "travel_time_minutes": 519.0,
+    "distance_km": 306.0,
+    "cost_inr": 365.83,
+    "congestion_score": 9.46,
+    "pareto_rank": 0,
+    "crowding_distance": 1.17762,
+    "services": [
+      {
+        "service_number": "SETC-58M",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "58M",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "15F",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "15F",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "KPN-101",
+        "operator": "KPN Travels"
+      }
+    ],
+    "data_provenance": {
+      "time": [
+        "REAL DATA: scheduled service duration"
+      ],
+      "distance": [
+        "ESTIMATED DATA: scheduled duration \u00d7 40 km/h (no distance field)"
+      ],
+      "cost": [
+        "REAL DATA: listed service fare"
+      ],
+      "congestion": [
+        "REAL DATA: service seat availability / total seats"
+      ]
+    }
+  },
+  {
+    "route_id": "P3",
+    "stop_sequence": [
+      "Krishnankovil",
+      "Sivakasi",
+      "Virudhunagar",
+      "Sattur",
+      "Madurai",
+      "Dindigul",
+      "Salem",
+      "Bengaluru"
+    ],
+    "travel_time_minutes": 484.0,
+    "distance_km": 262.67,
+    "cost_inr": 351.67,
+    "congestion_score": 12.25,
+    "pareto_rank": 0,
+    "crowding_distance": 1.237833,
+    "services": [
+      {
+        "service_number": "58B",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "58B",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "22E",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "22E",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "66N",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "VRL-301",
+        "operator": "VRL Travels"
+      },
+      {
+        "service_number": "KPN-101",
+        "operator": "KPN Travels"
+      }
+    ],
+    "data_provenance": {
+      "time": [
+        "REAL DATA: scheduled service duration"
+      ],
+      "distance": [
+        "ESTIMATED DATA: scheduled duration \u00d7 40 km/h (no distance field)"
+      ],
+      "cost": [
+        "REAL DATA: listed service fare"
+      ],
+      "congestion": [
+        "REAL DATA: service seat availability / total seats"
+      ]
+    }
+  },
+  {
+    "route_id": "P4",
+    "stop_sequence": [
+      "Krishnankovil",
+      "Virudhunagar",
+      "Sattur",
+      "Madurai",
+      "Dindigul",
+      "Salem",
+      "Bengaluru"
+    ],
+    "travel_time_minutes": 454.0,
+    "distance_km": 252.67,
+    "cost_inr": 350.0,
+    "congestion_score": 12.37,
+    "pareto_rank": 0,
+    "crowding_distance": 0.716243,
+    "services": [
+      {
+        "service_number": "SETC-58M",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "22E",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "22E",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "66N",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "VRL-301",
+        "operator": "VRL Travels"
+      },
+      {
+        "service_number": "KPN-101",
+        "operator": "KPN Travels"
+      }
+    ],
+    "data_provenance": {
+      "time": [
+        "REAL DATA: scheduled service duration"
+      ],
+      "distance": [
+        "ESTIMATED DATA: scheduled duration \u00d7 40 km/h (no distance field)"
+      ],
+      "cost": [
+        "REAL DATA: listed service fare"
+      ],
+      "congestion": [
+        "REAL DATA: service seat availability / total seats"
+      ]
+    }
+  },
+  {
+    "route_id": "P5",
+    "stop_sequence": [
+      "Krishnankovil",
+      "Sivakasi",
+      "Virudhunagar",
+      "Madurai",
+      "Dindigul",
+      "Salem",
+      "Bengaluru"
+    ],
+    "travel_time_minutes": 439.0,
+    "distance_km": 242.67,
+    "cost_inr": 334.17,
+    "congestion_score": 12.56,
+    "pareto_rank": 0,
+    "crowding_distance": 0.440287,
+    "services": [
+      {
+        "service_number": "58B",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "58B",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "58M",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "66N",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "VRL-301",
+        "operator": "VRL Travels"
+      },
+      {
+        "service_number": "KPN-101",
+        "operator": "KPN Travels"
+      }
+    ],
+    "data_provenance": {
+      "time": [
+        "REAL DATA: scheduled service duration"
+      ],
+      "distance": [
+        "ESTIMATED DATA: scheduled duration \u00d7 40 km/h (no distance field)"
+      ],
+      "cost": [
+        "REAL DATA: listed service fare"
+      ],
+      "congestion": [
+        "REAL DATA: service seat availability / total seats"
+      ]
+    }
+  },
+  {
+    "route_id": "P6",
+    "stop_sequence": [
+      "Krishnankovil",
+      "Virudhunagar",
+      "Madurai",
+      "Dindigul",
+      "Salem",
+      "Bengaluru"
+    ],
+    "travel_time_minutes": 409.0,
+    "distance_km": 232.67,
+    "cost_inr": 332.5,
+    "congestion_score": 12.71,
+    "pareto_rank": 0,
+    "crowding_distance": null,
+    "services": [
+      {
+        "service_number": "SETC-58M",
+        "operator": "SETC"
+      },
+      {
+        "service_number": "58M",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "66N",
+        "operator": "TNSTC"
+      },
+      {
+        "service_number": "VRL-301",
+        "operator": "VRL Travels"
+      },
+      {
+        "service_number": "KPN-101",
+        "operator": "KPN Travels"
+      }
+    ],
+    "data_provenance": {
+      "time": [
+        "REAL DATA: scheduled service duration"
+      ],
+      "distance": [
+        "ESTIMATED DATA: scheduled duration \u00d7 40 km/h (no distance field)"
+      ],
+      "cost": [
+        "REAL DATA: listed service fare"
+      ],
+      "congestion": [
+        "REAL DATA: service seat availability / total seats"
+      ]
+    }
+  }
+]

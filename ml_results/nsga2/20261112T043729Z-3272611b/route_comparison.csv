@@ -1,0 +1,21 @@
+route_id,stop_sequence,travel_time_minutes,distance_km,cost_inr,congestion_score,pareto_rank,crowding_distance
+R1,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,549.0,316.0,367.5,9.45,0,
+R2,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,549.0,316.0,367.5,9.45,0,0.0
+R3,Krishnankovil → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,409.0,232.67,332.5,12.71,0,
+R4,Krishnankovil → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,409.0,232.67,332.5,12.71,0,
+R5,Krishnankovil → Sivakasi → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,484.0,262.67,351.67,12.25,0,1.237833
+R6,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,1.17762
+R7,Krishnankovil → Sivakasi → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,484.0,262.67,351.67,12.25,0,1.211362
+R8,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R9,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,439.0,242.67,334.17,12.56,0,0.440287
+R10,Krishnankovil → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,454.0,252.67,350.0,12.37,0,0.716243
+R11,Krishnankovil → Virudhunagar → Sattur → Madurai → Dindigul → Salem → Bengaluru,454.0,252.67,350.0,12.37,0,0.440287
+R12,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Dindigul → Salem → Bengaluru,439.0,242.67,334.17,12.56,0,0.725446
+R13,Krishnankovil → Sivakasi → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,549.0,316.0,367.5,9.45,0,
+R14,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R15,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R16,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R17,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R18,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R19,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,0.0
+R20,Krishnankovil → Virudhunagar → Madurai → Trichy → Salem → Bengaluru,519.0,306.0,365.83,9.46,0,1.237833

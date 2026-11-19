@@ -1,0 +1,4 @@
+{
+  "status": "unavailable",
+  "reason": "No genuine user-item interaction/relevance holdout exists; precision@K, recall@K, NDCG and MAP are not calculated."
+}

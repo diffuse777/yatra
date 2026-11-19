@@ -1,0 +1,32 @@
+[
+  {
+    "generation": 1,
+    "pareto_front_size": 19,
+    "best_normalized_objective_score": 0.194611,
+    "average_normalized_objective_score": 0.400697
+  },
+  {
+    "generation": 2,
+    "pareto_front_size": 20,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.465972
+  },
+  {
+    "generation": 3,
+    "pareto_front_size": 20,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.563893
+  },
+  {
+    "generation": 4,
+    "pareto_front_size": 20,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.547178
+  },
+  {
+    "generation": 5,
+    "pareto_front_size": 20,
+    "best_normalized_objective_score": 0.25,
+    "average_normalized_objective_score": 0.572256
+  }
+]

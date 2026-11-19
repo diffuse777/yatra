@@ -1,0 +1,66 @@
+{
+  "run_id": "20261114T130922Z-e985be6f",
+  "executed_at": "2026-11-14T13:09:22.053996+00:00",
+  "status": "completed",
+  "configuration": {
+    "dbscan_epsilon_km": 5.0,
+    "dbscan_min_samples": 2,
+    "coverage_radius_km": 2.0
+  },
+  "data_readiness": {
+    "total_geographical_records": 0,
+    "valid_coordinates": 0,
+    "missing_coordinates": 0,
+    "invalid_coordinates": 0,
+    "duplicate_coordinate_records": 0,
+    "unique_geographical_locations": 0,
+    "coordinate_reference_system": "EPSG:4326 (WGS 84 latitude/longitude)",
+    "csv_service_records": 144,
+    "persisted_bus_stops": 0,
+    "persisted_gps_observations": 0,
+    "persisted_travel_routes": 0,
+    "available_routes": 0,
+    "available_stops": 0,
+    "available_gps_observations": 0,
+    "spatial_demand_analysis": "unavailable: StopAnalytics records are system aggregate and have no geographic stop label."
+  },
+  "validation_report": {
+    "invalid_records": [],
+    "missing_coordinate_records": [],
+    "duplicate_coordinate_records": []
+  },
+  "map_data": {
+    "crs": "EPSG:4326",
+    "stops": [],
+    "gps_observations": [],
+    "routes": [],
+    "note": "Only persisted valid WGS84 coordinates are included. No coordinates are inferred from service names."
+  },
+  "density_analysis": {
+    "status": "unavailable: no valid persisted bus-stop coordinates",
+    "cell_size_degrees": 0.1,
+    "cells": []
+  },
+  "hotspot_analysis": {
+    "clusters": [],
+    "isolated_points": [],
+    "algorithm": "DBSCAN haversine",
+    "status": "unavailable: no valid coordinates"
+  },
+  "route_analysis": {
+    "completed_routes": [],
+    "incomplete_routes": [],
+    "route_count_with_spatial_geometry": 0,
+    "status": "unavailable: no persisted ordered route geometries"
+  },
+  "accessibility_analysis": {
+    "status": "unavailable: no valid persisted bus-stop coordinates",
+    "coverage_radius_km": 2.0,
+    "nearest_stop_distances_km": []
+  },
+  "limitations": [
+    "Bus CSV records supply stop and route identifiers but no coordinates.",
+    "No persisted BusStop, GPS telemetry, BusService, or BusRoute records were present at this run.",
+    "Location-level demand analysis is disabled because StopAnalytics is system-wide aggregate only."
+  ]
+}

@@ -4,31 +4,21 @@
 
 {% block extra_css %}
 <style>
-    .travel-planner-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 15px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-    }
-    .form-card {
-        background: white;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        padding: 2rem;
-    }
+    .travel-planner-card { margin-bottom: 1.5rem; }
+    .planner-capability-icon { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; background: #eff6ff; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container-fluid px-0">
     <div class="travel-planner-card text-center">
         <h1 class="display-4 mb-3"><i class="bi bi-geo-alt"></i> Smart Travel Planner</h1>
         <p class="lead">Plan your journey with intelligent recommendations for bus, train, and flight connections</p>
     </div>
 
     <div class="form-card">
-        <form method="POST" action="{{ url_for('travel_planner') }}">
+        <form method="POST" action="{{ url_for('travel_planner') }}" data-ys-submit-feedback>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label for="origin" class="form-label"><i class="bi bi-geo-alt-fill"></i> From</label>
@@ -62,7 +52,7 @@
                 </div>
             </div>
 
-            <div class="alert alert-info mb-3">
+            <div class="alert alert-info mb-3" role="note">
                 <i class="bi bi-info-circle"></i> <strong>Note:</strong> This is a travel planning and recommendation system. 
                 We don't book seats through this platform. You'll get recommendations and can book directly with operators.
                 {% if False %}
@@ -88,7 +78,7 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <i class="bi bi-bus-front fs-1 text-primary"></i>
+                    <span class="planner-capability-icon"><i class="bi bi-bus-front fs-4 text-primary"></i></span>
                     <h5 class="mt-2">Bus Services</h5>
                     <p class="text-muted">Find direct bus routes with crowd predictions</p>
                 </div>
@@ -97,7 +87,7 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <i class="bi bi-train-front fs-1 text-success"></i>
+                    <span class="planner-capability-icon"><i class="bi bi-train-front fs-4 text-success"></i></span>
                     <h5 class="mt-2">Train Connections</h5>
                     <p class="text-muted">Plan bus-train connections seamlessly</p>
                 </div>
@@ -106,7 +96,7 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <i class="bi bi-airplane fs-1 text-info"></i>
+                    <span class="planner-capability-icon"><i class="bi bi-airplane fs-4 text-info"></i></span>
                     <h5 class="mt-2">Flight Connections</h5>
                     <p class="text-muted">Connect bus routes with flight schedules</p>
                 </div>

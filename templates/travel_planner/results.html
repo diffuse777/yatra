@@ -397,6 +397,13 @@
     </div>
     {% endif %}
 
+    {% if hybrid_recommendations and hybrid_recommendations.recommendations %}
+    <div class="card mb-4 border-primary">
+        <div class="card-header bg-primary text-white"><h5 class="mb-0"><i class="bi bi-stars"></i> AI-Powered Travel Recommendations</h5></div>
+        <div class="card-body"><p class="small text-muted">Context-based rankings for your requested trip. {{ hybrid_recommendations.component_status.collaborative.reason if hybrid_recommendations.component_status.collaborative else '' }}</p>
+        {% for rec in hybrid_recommendations.recommendations %}<div class="card option-card mb-2"><div class="card-body"><div class="d-flex justify-content-between"><strong>{{rec.name}} · {{rec.operator}}</strong><span class="badge bg-primary">Score {{rec.hybrid_score}}</span></div><div>{{rec.category|replace('_',' ')|title}} · {{rec.origin}} → {{rec.destination}} · {{rec.departure_time or 'Time unavailable'}} · ₹{{rec.fare if rec.fare is not none else 'Fare unavailable'}}</div><small class="text-muted">{{rec.explanation}}</small>{% if rec.booking_url %}<a class="btn btn-sm btn-outline-primary ms-2" href="{{rec.booking_url}}" target="_blank" rel="noopener">Operator details</a>{% endif %}</div></div>{% endfor %}</div>
+    </div>{% endif %}
+
     {% if not options.bus and not options.train and not options.flight and not options.multi_modal %}
     <div class="alert alert-warning">
         <h5><i class="bi bi-exclamation-triangle"></i> No Options Found</h5>

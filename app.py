@@ -1336,9 +1336,50 @@ def logs():
 @app.route('/passengers')
 def passengers_home():
     from datetime import date as _d
-    active_services = db.session.query(BusService).filter(BusService.is_active == True).order_by(BusService.service_number).all()
+    # The passenger landing page uses the same genuine transport catalog as the
+    # recommender. BusService is empty in some deployments, whereas LocalBus and
+    # PrivateOperator are the populated timetable sources.
+    local_services = LocalBus.query.filter(LocalBus.is_active == True).order_by(LocalBus.bus_number).all()
+    private_services = PrivateOperator.query.filter(PrivateOperator.is_active == True).order_by(PrivateOperator.bus_number).all()
+    active_services = []
+    for service in local_services:
+        active_services.append({
+            'service_number': service.route_number,
+            'bus_number': service.bus_number,
+            'origin': service.origin,
+            'destination': service.destination,
+            'departure_time': service.departure_time,
+            'via_routes': service.via_stops or [],
+            'status': service.status or 'scheduled',
+        })
+    for service in private_services:
+        active_services.append({
+            'service_number': None,
+            'bus_number': service.bus_number,
+            'origin': service.origin,
+            'destination': service.destination,
+            'departure_time': service.departure_time,
+            'via_routes': service.via_stops or [],
+            'status': service.status or 'available',
+        })
+    route_pairs = []
+    seen_pairs = set()
+    locations = set()
+    for service in active_services:
+        origin = (service['origin'] or '').strip()
+        destination = (service['destination'] or '').strip()
+        if origin:
+            locations.add(origin)
+        if destination:
+            locations.add(destination)
+        if origin and destination and (origin, destination) not in seen_pairs:
+            seen_pairs.add((origin, destination))
+            route_pairs.append((origin, destination))
     return render_template('apassengers/index.html',
                            active_services=active_services,
+                           active_service_count=len(active_services),
+                           connected_location_count=len(locations),
+                           featured_routes=route_pairs[:6],
                            today_date=_d.today().strftime('%Y-%m-%d'))
 
 def get_weather_recommendations(weather_data, city_type='destination'):
@@ -3657,8 +3698,8 @@ def travel_planner():
         options = get_multi_modal_options(origin, destination, travel_date, preferred_time)
         
         # Get weather for origin, destination, and key stops
-        weather_origin = get_weather_data(origin, travel_date)
-        weather_destination = get_weather_data(destination, travel_date)
+        weather_origin = get_weather_data(origin, travel_date) or {}
+        weather_destination = get_weather_data(destination, travel_date) or {}
         
         # Get crowd predictions
         crowd_predictions = {}
@@ -3704,6 +3745,13 @@ def travel_planner():
         # Get multi-modal coordination recommendations (bus-train, bus-flight connections)
         coordination_recommendations = get_passenger_coordination_recommendations(origin, destination, travel_date, preferred_time)
         
+        hybrid_recommendations = None
+        try:
+            from ml.hybrid_recommender import recommend_travel
+            hybrid_recommendations = recommend_travel({'origin':origin,'destination':destination,'preferred_time':preferred_time.strftime('%H:%M') if preferred_time else None}, 5)
+        except (ValueError, ImportError):
+            # The independent recommender may not have been explicitly refreshed yet.
+            pass
         return render_template('travel_planner/results.html',
                              travel_plan=travel_plan,
                              options=options,
@@ -3711,14 +3759,15 @@ def travel_planner():
                              weather_destination=weather_destination,
                              crowd_predictions=crowd_predictions,
                              personalized_recs=personalized_recs,
-                             coordination_recommendations=coordination_recommendations)
+                             coordination_recommendations=coordination_recommendations,
+                             hybrid_recommendations=hybrid_recommendations)
     
     # Get all cities for dropdown
     cities = ['Srivilliputhur', 'Krishnankovil', 'Alagapuri', 'T. Kalupatti', 'Tirumangalam', 
               'Madurai', 'Madurai Mattuthavani', 'Chennai', 'Bengaluru', 'Coimbatore', 
               'Trichy', 'Salem', 'Tirupur', 'Erode', 'Dindigul']
     
-    return render_template('travel_planner/index.html', cities=cities)
+    return render_template('travel_planner/index.html', cities=cities, date=date)
 
 def get_personalized_recommendations(passenger_phone, origin, destination, travel_date):
     """Get personalized recommendations based on travel history"""
@@ -6695,6 +6744,209 @@ def api_nearby_airports():
     return jsonify({'airports': nearby, 'count': len(nearby), 'searched_lat': lat, 'searched_lng': lng})
 
 
+def _assistant_transport_context(message):
+    """Return a bounded, evidence-based reply for the passenger assistant.
+
+    This intentionally does not invent operational data or invoke an external LLM.
+    It uses the current local/private transport records and returns only safe internal
+    links so the web widget can help passengers complete real tasks.
+    """
+    import re as _re
+
+    text = ' '.join((message or '').strip().split())
+    lowered = text.lower()
+    if not text:
+        return {'answer': 'Ask about a route, timetable, fare, seat availability, or how to use Yatra Saarthi.', 'links': [], 'intent': 'help'}
+
+    local_rows = LocalBus.query.filter(LocalBus.is_active == True).all()
+    private_rows = PrivateOperator.query.filter(PrivateOperator.is_active == True).all()
+    cities = sorted({value.strip() for row in (local_rows + private_rows)
+                     for value in (row.origin, row.destination) if value and value.strip()}, key=lambda value: len(value), reverse=True)
+
+    def city_from(part):
+        value = (part or '').strip().lower()
+        aliases = {'bangalore': 'Bengaluru', 'krishnankoil': 'Krishnankovil', 'srivilliputtur': 'Srivilliputhur'}
+        if value in aliases:
+            return aliases[value]
+        for city in cities:
+            if city.lower() == value or city.lower() in value or value in city.lower():
+                return city
+        return None
+
+    match = _re.search(r'\bfrom\s+(.+?)\s+to\s+(.+?)(?:\?|$|\b(?:by|on|today|tomorrow)\b)', lowered)
+    if not match:
+        match = _re.search(r'\b([a-z][a-z\s]{2,}?)\s+to\s+([a-z][a-z\s]{2,}?)(?:\?|$)', lowered)
+    requested_origin = match.group(1).strip().title() if match else None
+    requested_destination = match.group(2).strip().title() if match else None
+    origin = city_from(match.group(1)) if match else None
+    destination = city_from(match.group(2)) if match else None
+
+    route_link = lambda o, d: url_for('passenger_timetables', origin=o, destination=d)
+    links = []
+    if any(word in lowered for word in ('book', 'booking', 'cancel', 'refund', 'ticket issue', 'payment')):
+        return {
+            'intent': 'booking_support',
+            'answer': 'Yatra Saarthi helps passengers discover and compare transport options. It does not process ticket purchases, cancellations, refunds, or payments. Please use the operator or booking provider named with the selected service for booking support.',
+            'links': [{'label': 'Browse transport services', 'url': url_for('passenger_timetables')}],
+        }
+    weather_terms = ('weather', 'forecast', 'temperature', 'humidity', 'wind', 'raining', 'rainfall')
+    if any(term in lowered for term in weather_terms):
+        weather_match = _re.search(
+            r'\b(?:weather|forecast|temperature|humidity|wind|rainfall)\s*(?:of|in|for|at)?\s+([a-z][a-z\s.-]{1,}?)(?:\?|$)',
+            lowered,
+        )
+        requested_city = weather_match.group(1).strip(' .-') if weather_match else ''
+        weather_aliases = {
+            'bangalore': 'Bengaluru', 'madras': 'Chennai', 'calcutta': 'Kolkata',
+            'bombay': 'Mumbai', 'trivandrum': 'Thiruvananthapuram',
+        }
+        city_key = requested_city.lower()
+        weather_city = weather_aliases.get(city_key)
+        if not weather_city:
+            for known_city in CITY_COORDS:
+                if known_city == city_key:
+                    weather_city = known_city.title()
+                    break
+        if not weather_city:
+            return {
+                'intent': 'weather_missing_location',
+                'answer': 'Tell me the city whose weather you need. For example: “Weather in Bengaluru”.',
+                'links': [{'label': 'Open weather updates', 'url': url_for('weather_page')}],
+            }
+
+        # The regular weather page has an offline demo fallback for its visual
+        # experience. SAARTHI AI deliberately bypasses that fallback: it can
+        # only report a cached/provider response, never a simulated condition.
+        weather = _weather_cache_get(weather_city.title())
+        if not weather or weather.get('source') == 'demo':
+            weather = _fetch_openweather_live(weather_city) or _fetch_open_meteo_live(weather_city)
+        if not weather:
+            return {
+                'intent': 'weather_unavailable',
+                'answer': f'I could not retrieve a live weather update for {weather_city} right now. Please retry from the weather page before making travel decisions.',
+                'links': [{'label': f'Check {weather_city} weather', 'url': url_for('weather_page', city=weather_city)}],
+            }
+
+        details = []
+        if weather.get('description'):
+            details.append(str(weather['description']))
+        if weather.get('temperature') is not None:
+            details.append(f"{weather['temperature']}°C")
+        if weather.get('humidity') is not None:
+            details.append(f"Humidity {weather['humidity']}%")
+        if weather.get('wind_speed') is not None:
+            details.append(f"Wind {weather['wind_speed']} km/h")
+        return {
+            'intent': 'weather_current',
+            'answer': f"Current weather for {weather_city}: {' · '.join(details) or 'weather details are limited'}. This is a current provider response, not a travel forecast.",
+            'items': [{'title': f'Weather in {weather_city}', 'detail': ' · '.join(details) or 'Details unavailable', 'category': 'Current weather'}],
+            'links': [{'label': f'Open {weather_city} weather details', 'url': url_for('weather_page', city=weather_city)}],
+        }
+    tourism_terms = ('famous place', 'famous places', 'tourist place', 'tourist places', 'tourism', 'places to visit', 'attraction', 'attractions', 'sightseeing', 'visit in')
+    if any(term in lowered for term in tourism_terms):
+        tourism_match = _re.search(r'\b(?:in|near|at)\s+([a-z][a-z\s.]{2,}?)(?:\?|$)', lowered)
+        requested_place = tourism_match.group(1).strip() if tourism_match else ''
+        spots = get_tourism_spots(requested_place)
+        place_name = normalize_tourism_place(requested_place) if requested_place else ''
+        if not requested_place:
+            return {
+                'intent': 'tourism_missing_destination',
+                'answer': 'Tell me the destination you want to explore. For example: “Famous places in Srivilliputhur”.',
+                'links': [{'label': 'Open tourism guide', 'url': url_for('tourism_page')}],
+            }
+        if not spots:
+            return {
+                'intent': 'tourism_not_found',
+                'answer': f'I do not have stored tourism-guide entries for {place_name or requested_place.title()} yet. I cannot recommend places without project data, but you can explore the destinations currently available in the travel guide.',
+                'links': [{'label': 'Browse tourism guide', 'url': url_for('tourism_page')}],
+            }
+        tourism_items = []
+        for spot in _sort_tourism_spots(_dedupe_tourism_spots(spots))[:5]:
+            details = ' · '.join(value for value in (spot.get('type'), spot.get('distance'), spot.get('timings')) if value)
+            tourism_items.append({'title': spot.get('name') or 'Place to visit', 'detail': details, 'category': 'Tourism guide'})
+        return {
+            'intent': 'tourism_spots',
+            'answer': f'Here are {len(tourism_items)} places from the Yatra Saarthi travel guide for {place_name or requested_place.title()}. Verify opening hours and entry conditions before travelling.',
+            'items': tourism_items,
+            'links': [{'label': f'View {place_name or requested_place.title()} travel guide', 'url': url_for('tourism_page', destination=place_name or requested_place.title())}],
+        }
+    if any(word in lowered for word in ('help', 'what can you', 'how does', 'how do', 'how to use')) and not (origin and destination):
+        return {
+            'intent': 'help',
+            'answer': 'I can help you find buses between two places, compare displayed fares and seat counts, open the travel planner, or take you to timetables. Try: “Bus timings from Madurai to Chennai”.',
+            'links': [{'label': 'Open travel planner', 'url': url_for('travel_planner')}, {'label': 'Browse timetables', 'url': url_for('passenger_timetables')}],
+        }
+    if match and not (origin and destination):
+        unavailable = []
+        if not origin:
+            unavailable.append(requested_origin or 'the origin')
+        if not destination:
+            unavailable.append(requested_destination or 'the destination')
+        understood_route = ' to '.join(value for value in (requested_origin, requested_destination) if value)
+        return {
+            'intent': 'unsupported_location',
+            'answer': f'I understood the journey request: {understood_route}. However, {", ".join(unavailable)} is not currently represented in the Yatra Saarthi transport catalogue, so I cannot show a verified direct service. You can use the travel planner to explore an alternative connection.',
+            'links': [{'label': 'Open travel planner', 'url': url_for('travel_planner')}, {'label': 'Browse available timetables', 'url': url_for('passenger_timetables')}],
+        }
+    if not (origin and destination):
+        return {
+            'intent': 'missing_route',
+            'answer': 'Please include both places so I can check the transport catalogue. For example: “Bus timings from Madurai to Chennai”.',
+            'links': [{'label': 'Search timetables', 'url': url_for('passenger_timetables')}],
+        }
+
+    def same_route(row):
+        return row.origin and row.destination and row.origin.lower() == origin.lower() and row.destination.lower() == destination.lower()
+    matches = [('Government service', row) for row in local_rows if same_route(row)] + [('Private service', row) for row in private_rows if same_route(row)]
+    links.append({'label': f'View {origin} to {destination} timetable', 'url': route_link(origin, destination)})
+    if not matches:
+        return {
+            'intent': 'route_not_found',
+            'answer': f'I could not find a direct active service from {origin} to {destination} in the current Yatra Saarthi transport catalogue. You can still check the full timetable and plan an alternative connection.',
+            'links': links + [{'label': 'Open travel planner', 'url': url_for('travel_planner')}],
+        }
+
+    wants_fare = any(word in lowered for word in ('fare', 'cost', 'price', 'how much'))
+    wants_seats = any(word in lowered for word in ('seat', 'availability', 'available', 'crowd', 'full'))
+    items = []
+    for category, row in matches[:5]:
+        operator = getattr(row, 'operator', None) or getattr(row, 'operator_name', None) or 'Operator unavailable'
+        departure = row.departure_time.strftime('%H:%M') if row.departure_time else 'Time unavailable'
+        arrival = row.arrival_time.strftime('%H:%M') if row.arrival_time else 'Time unavailable'
+        details = f'{departure}–{arrival} · {operator}'
+        if wants_fare:
+            details += f" · {'₹' + format(row.fare, '.0f') if row.fare is not None else 'Fare unavailable'}"
+        if wants_seats:
+            details += f" · {str(row.seat_availability) + ' seats shown' if row.seat_availability is not None else 'Seat availability unavailable'}"
+        items.append({'title': getattr(row, 'bus_number', None) or category, 'detail': details, 'category': category})
+    subject = 'fare and seat information' if wants_fare and wants_seats else ('fare information' if wants_fare else ('seat availability' if wants_seats else 'available services'))
+    return {
+        'intent': 'route_services',
+        'answer': f'I found {len(matches)} direct active service(s) from {origin} to {destination}. Here is the current {subject} from the transport catalogue.',
+        'items': items,
+        'links': links,
+    }
+
+
+@app.route('/api/assistant/query', methods=['POST'])
+@csrf.exempt
+def passenger_assistant_query():
+    """Site-wide passenger assistance endpoint backed by current project data."""
+    payload = request.get_json(silent=True) or request.form or {}
+    message = payload.get('message', '')
+    if not isinstance(message, str):
+        return jsonify({'error': 'Message must be text.'}), 400
+    if len(message.strip()) > 500:
+        return jsonify({'error': 'Please keep your question under 500 characters.'}), 400
+    try:
+        response = _assistant_transport_context(message)
+        response['source'] = 'Yatra Saarthi transport catalogue'
+        return jsonify(response)
+    except Exception:
+        app.logger.exception('Passenger assistant query failed')
+        return jsonify({'error': 'The assistant could not check the transport catalogue right now. Please use the timetable search instead.'}), 503
+
+
 @app.route('/api/campus-gpt/query', methods=['GET', 'POST', 'OPTIONS'])
 def campus_gpt_query():
     """
@@ -8178,25 +8430,353 @@ def admin_models_hybrid_train():
 @app.route('/admin/models/nsga2')
 @login_required
 def admin_models_nsga2():
-    return _render_model_page('nsga2')
+    if not _require_admin_models():
+        return redirect(url_for('dashboard'))
+    from ml.models_catalog import MODEL_DETAILS
+    from ml.route_optimization import load_latest_results, list_network_nodes
+    return render_template('models/nsga2.html', model=MODEL_DETAILS['nsga2'],
+                           results=load_latest_results(),
+                           network_nodes=list_network_nodes(BusService.query.filter_by(is_active=True).all()))
+
+
+def _nsga2_request_values(data):
+    """Limit web-submitted optimisation values to safe bounded configuration."""
+    config = {}
+    for name, caster in (('population_size', int), ('generations', int),
+                         ('max_route_length', int), ('random_seed', int),
+                         ('crossover_probability', float), ('mutation_probability', float)):
+        if data.get(name) not in (None, ''):
+            config[name] = caster(data[name])
+    weights = {}
+    for name, target in (('time_weight', 'travel_time'), ('distance_weight', 'distance'),
+                         ('cost_weight', 'cost'), ('congestion_weight', 'congestion')):
+        if data.get(name) not in (None, ''):
+            weights[target] = float(data[name])
+    return config, weights
+
+
+@app.route('/admin/models/nsga2/optimize', methods=['POST'])
+@login_required
+def admin_models_nsga2_optimize():
+    if not _require_admin_models():
+        return redirect(url_for('dashboard'))
+    try:
+        from ml.route_optimization import optimize_route
+        config, weights = _nsga2_request_values(request.form)
+        result = optimize_route(request.form.get('source'), request.form.get('destination'), config, weights,
+                                BusService.query.filter_by(is_active=True).all())
+        flash(f"NSGA-II completed: {len(result['pareto_routes'])} Pareto-optimal route(s) saved as {result['run_id']}.", 'success')
+    except (ValueError, TypeError) as e:
+        flash(f'NSGA-II optimization could not run: {e}', 'warning')
+    except Exception:
+        logging.exception('NSGA-II optimization failed')
+        flash('NSGA-II optimization failed. Check the service network data and parameters.', 'danger')
+    return redirect(url_for('admin_models_nsga2'))
+
+
+@app.route('/admin/models/nsga2/results')
+@login_required
+def admin_models_nsga2_results():
+    if not _require_admin_models():
+        return jsonify({'error': 'unauthorized'}), 403
+    from ml.route_optimization import load_latest_results
+    return jsonify(load_latest_results() or {'message': 'No optimization run has been saved yet.'})
+
+
+@app.route('/admin/models/nsga2/results/<run_id>')
+@login_required
+def admin_models_nsga2_run_results(run_id):
+    if not _require_admin_models():
+        return jsonify({'error': 'unauthorized'}), 403
+    # A run id is constrained to its directory name: no user-provided filesystem path is accepted.
+    if not run_id.replace('-', '').replace('_', '').isalnum():
+        return jsonify({'error': 'invalid run identifier'}), 400
+    from ml.route_optimization.optimize_route import RESULTS_DIR
+    path = RESULTS_DIR / run_id / 'optimization_results.json'
+    if not path.is_file():
+        return jsonify({'error': 'run not found'}), 404
+    return Response(path.read_text(encoding='utf-8'), mimetype='application/json')
+
+
+@app.route('/api/routes/optimize', methods=['POST'])
+@csrf.exempt
+def api_routes_optimize():
+    data = request.get_json(silent=True) or request.form
+    try:
+        from ml.route_optimization import optimize_route
+        config, weights = _nsga2_request_values(data)
+        result = optimize_route(data.get('source'), data.get('destination'), config, weights,
+                                BusService.query.filter_by(is_active=True).all())
+        return jsonify(result), 200
+    except (ValueError, TypeError) as e:
+        return jsonify({'error': str(e)}), 400
+    except Exception:
+        logging.exception('NSGA-II API optimization failed')
+        return jsonify({'error': 'Optimization could not be completed with the available network data.'}), 500
 
 
 @app.route('/admin/models/gnn')
 @login_required
 def admin_models_gnn():
-    return _render_model_page('gnn')
+    if not _require_admin_models():
+        return redirect(url_for('dashboard'))
+    from ml.models_catalog import MODEL_DETAILS
+    from ml.graph_neural_network import load_gnn_results
+    return render_template('models/gnn.html', model=MODEL_DETAILS['gnn'], results=load_gnn_results())
+
+
+def _gnn_config(data):
+    config = {}
+    for name, caster in (('hidden_dim', int), ('embedding_dim', int), ('epochs', int),
+                         ('early_stopping_patience', int), ('random_seed', int),
+                         ('dropout', float), ('learning_rate', float)):
+        if data.get(name) not in (None, ''):
+            config[name] = caster(data[name])
+    return config
+
+
+@app.route('/admin/models/gnn/train', methods=['POST'])
+@login_required
+def admin_models_gnn_train():
+    if not _require_admin_models():
+        return redirect(url_for('dashboard'))
+    try:
+        from ml.graph_neural_network import train_gnn_pipeline
+        result = train_gnn_pipeline(_gnn_config(request.form), BusService.query.filter_by(is_active=True).all())
+        flash(f"GNN link-prediction run {result['run_id']} completed. Held-out ROC-AUC: {result['metrics']['roc_auc']}; AP: {result['metrics']['average_precision']}.", 'success')
+    except (ValueError, RuntimeError, TypeError) as e:
+        flash(f'GNN training could not run: {e}', 'warning')
+    except Exception:
+        logging.exception('GNN training failed')
+        flash('GNN training failed. Check the available transport network and project dependencies.', 'danger')
+    return redirect(url_for('admin_models_gnn'))
+
+
+@app.route('/admin/models/gnn/results')
+@login_required
+def admin_models_gnn_results():
+    if not _require_admin_models():
+        return jsonify({'error': 'unauthorized'}), 403
+    from ml.graph_neural_network import load_gnn_results
+    return jsonify(load_gnn_results() or {'message': 'No GNN training run has been saved yet.'})
+
+
+@app.route('/admin/models/gnn/results/<run_id>')
+@login_required
+def admin_models_gnn_run_results(run_id):
+    if not _require_admin_models():
+        return jsonify({'error': 'unauthorized'}), 403
+    if not run_id.replace('-', '').replace('_', '').isalnum():
+        return jsonify({'error': 'invalid run identifier'}), 400
+    from ml.graph_neural_network.train_gnn import RESULTS_DIR
+    path = RESULTS_DIR / run_id / 'results.json'
+    if not path.is_file():
+        return jsonify({'error': 'run not found'}), 404
+    return Response(path.read_text(encoding='utf-8'), mimetype='application/json')
+
+
+@app.route('/api/gnn/predict', methods=['POST'])
+@csrf.exempt
+def api_gnn_predict():
+    data = request.get_json(silent=True) or request.form
+    try:
+        from ml.graph_neural_network import predict_connection
+        return jsonify(predict_connection((data.get('source') or '').strip(), (data.get('destination') or '').strip()))
+    except (ValueError, RuntimeError, TypeError) as e:
+        return jsonify({'error': str(e)}), 400
+    except Exception:
+        logging.exception('GNN prediction failed')
+        return jsonify({'error': 'The saved GNN result could not be used.'}), 500
 
 
 @app.route('/admin/models/gis')
 @login_required
 def admin_models_gis():
-    return _render_model_page('gis')
+    return redirect(url_for('admin_models_gis_spatial'))
+
+
+def _gis_config(data):
+    return {name: data[name] for name in ('dbscan_epsilon_km','dbscan_min_samples','coverage_radius_km') if data.get(name) not in (None,'')}
+
+
+def _gis_records():
+    return BusStop.query.all(), BusGPSTelemetry.query.all(), TravelRoute.query.all()
+
+
+@app.route('/admin/models/gis-spatial-analytics')
+@login_required
+def admin_models_gis_spatial():
+    if not _require_admin_models(): return redirect(url_for('dashboard'))
+    from ml.models_catalog import MODEL_DETAILS
+    from ml.gis_spatial import load_latest_results
+    from ml.gis_spatial.analysis import list_history
+    return render_template('models/gis_spatial.html', model=MODEL_DETAILS['gis'], results=load_latest_results(), history=list_history())
+
+
+@app.route('/api/admin/models/gis-spatial-analytics/run', methods=['POST'])
+@login_required
+@csrf.exempt
+def api_gis_spatial_run():
+    if not _require_admin_models(): return jsonify({'error':'unauthorized'}),403
+    try:
+        from ml.gis_spatial import run_spatial_analysis
+        stops,gps,routes=_gis_records(); result=run_spatial_analysis(_gis_config(request.get_json(silent=True) or request.form),stops,gps,routes)
+        return jsonify(result),201
+    except (ValueError,TypeError) as e: return jsonify({'error':str(e)}),400
+    except Exception:
+        logging.exception('GIS analysis failed'); return jsonify({'error':'Spatial analysis could not be completed.'}),500
+
+
+@app.route('/admin/models/gis-spatial-analytics/run', methods=['POST'])
+@login_required
+def admin_models_gis_spatial_run():
+    if not _require_admin_models(): return redirect(url_for('dashboard'))
+    try:
+        from ml.gis_spatial import run_spatial_analysis
+        stops,gps,routes=_gis_records(); result=run_spatial_analysis(_gis_config(request.form),stops,gps,routes)
+        flash(f"GIS spatial analysis {result['run_id']} completed.", 'success')
+    except (ValueError,TypeError) as e: flash(f'GIS spatial analysis could not run: {e}', 'warning')
+    except Exception:
+        logging.exception('GIS analysis failed'); flash('GIS spatial analysis failed.', 'danger')
+    return redirect(url_for('admin_models_gis_spatial'))
+
+
+def _gis_json(which):
+    if not _require_admin_models(): return jsonify({'error':'unauthorized'}),403
+    from ml.gis_spatial import load_latest_results
+    result=load_latest_results()
+    if not result: return jsonify({'message':'No spatial analysis has been run yet.'}),404
+    return jsonify(result.get(which, result if which == 'overview' else {}))
+
+@app.route('/api/admin/models/gis-spatial-analytics/overview')
+@login_required
+def api_gis_spatial_overview(): return _gis_json('overview')
+@app.route('/api/admin/models/gis-spatial-analytics/data-readiness')
+@login_required
+def api_gis_spatial_readiness(): return _gis_json('data_readiness')
+@app.route('/api/admin/models/gis-spatial-analytics/map-data')
+@login_required
+def api_gis_spatial_map_data(): return _gis_json('map_data')
+@app.route('/api/admin/models/gis-spatial-analytics/metrics')
+@login_required
+def api_gis_spatial_metrics(): return _gis_json('overview')
+@app.route('/api/admin/models/gis-spatial-analytics/history')
+@login_required
+def api_gis_spatial_history():
+    if not _require_admin_models(): return jsonify({'error':'unauthorized'}),403
+    from ml.gis_spatial.analysis import list_history
+    return jsonify({'runs':list_history()})
+@app.route('/api/admin/models/gis-spatial-analytics/results/<run_id>')
+@login_required
+def api_gis_spatial_result(run_id):
+    if not _require_admin_models(): return jsonify({'error':'unauthorized'}),403
+    if not run_id.replace('-','').isalnum(): return jsonify({'error':'invalid run identifier'}),400
+    from ml.gis_spatial.analysis import load_run
+    result=load_run(run_id); return (jsonify(result),200) if result else (jsonify({'error':'run not found'}),404)
 
 
 @app.route('/admin/models/recommendation')
 @login_required
 def admin_models_recommendation():
-    return _render_model_page('recommendation')
+    return redirect(url_for('admin_models_hybrid_recommendation'))
+
+
+def _recommender_records():
+    return (LocalBus.query.filter_by(is_active=True).all(), PrivateOperator.query.filter_by(is_active=True).all(), Booking.query.all(), PassengerPreference.query.all())
+
+
+def _recommender_weights(data):
+    return {key: data[key] for key in ('content','context','collaborative','preference') if data.get(key) not in (None,'')}
+
+
+@app.route('/admin/models/hybrid-recommendation')
+@login_required
+def admin_models_hybrid_recommendation():
+    if not _require_admin_models(): return redirect(url_for('dashboard'))
+    from ml.models_catalog import MODEL_DETAILS
+    from ml.hybrid_recommender.train import load_latest, RESULTS_DIR
+    history=[]
+    if RESULTS_DIR.is_dir():
+        for folder in RESULTS_DIR.iterdir():
+            info=folder/'run_information.json'
+            if folder.is_dir() and info.is_file(): history.append(json.loads(info.read_text(encoding='utf-8')))
+    artifact=load_latest(); preview=None
+    if artifact and artifact.get('items'):
+        try:
+            from ml.hybrid_recommender import recommend_travel
+            item=artifact['items'][0]
+            preview=recommend_travel({'origin':item['origin'],'destination':item['destination']},5)
+        except ValueError: pass
+    return render_template('models/hybrid_recommendation.html',model=MODEL_DETAILS['recommendation'],artifact=artifact,history=sorted(history,key=lambda x:x['trained_at'],reverse=True),preview=preview)
+
+
+@app.route('/api/admin/models/hybrid-recommendation/train',methods=['POST'])
+@login_required
+@csrf.exempt
+def api_hybrid_recommendation_train():
+    if not _require_admin_models(): return jsonify({'error':'unauthorized'}),403
+    try:
+        from ml.hybrid_recommender import train_recommender
+        local,private,bookings,prefs=_recommender_records(); return jsonify(train_recommender(_recommender_weights(request.get_json(silent=True) or request.form),local,private,bookings,prefs)),201
+    except (ValueError,TypeError) as e:return jsonify({'error':str(e)}),400
+
+
+@app.route('/admin/models/hybrid-recommendation/train',methods=['POST'])
+@login_required
+def admin_hybrid_recommendation_train():
+    if not _require_admin_models():return redirect(url_for('dashboard'))
+    try:
+        from ml.hybrid_recommender import train_recommender
+        local,private,bookings,prefs=_recommender_records();a=train_recommender(_recommender_weights(request.form),local,private,bookings,prefs);flash(f"Recommendation catalog {a['run_id']} refreshed with {len(a['items'])} real transport items.",'success')
+    except (ValueError,TypeError) as e:flash(f'Recommender refresh failed: {e}','warning')
+    return redirect(url_for('admin_models_hybrid_recommendation'))
+
+
+@app.route('/api/admin/models/hybrid-recommendation/<string:kind>')
+@login_required
+def api_hybrid_recommendation_overview(kind):
+    if not _require_admin_models():return jsonify({'error':'unauthorized'}),403
+    from ml.hybrid_recommender.train import load_latest,RESULTS_DIR
+    if kind=='history':
+        return jsonify({'runs':[json.loads((x/'run_information.json').read_text()) for x in RESULTS_DIR.iterdir() if x.is_dir() and (x/'run_information.json').is_file()] if RESULTS_DIR.is_dir() else []})
+    artifact=load_latest()
+    if not artifact:return jsonify({'message':'No recommendation catalog has been trained yet.'}),404
+    if kind=='overview':return jsonify(artifact)
+    if kind=='datasets':return jsonify(artifact['data_readiness'])
+    if kind=='metrics':return jsonify(artifact['evaluation'])
+    return jsonify({'error':'unknown endpoint'}),404
+
+
+@app.route('/api/admin/models/hybrid-recommendation/evaluate',methods=['POST'])
+@login_required
+@csrf.exempt
+def api_hybrid_recommendation_evaluate():
+    if not _require_admin_models(): return jsonify({'error':'unauthorized'}),403
+    from ml.hybrid_recommender.train import load_latest
+    artifact=load_latest()
+    if not artifact:return jsonify({'error':'No catalog has been refreshed yet.'}),404
+    return jsonify(artifact['evaluation'])
+
+
+@app.route('/api/admin/models/hybrid-recommendation/results/<run_id>')
+@login_required
+def api_hybrid_recommendation_result(run_id):
+    if not _require_admin_models():return jsonify({'error':'unauthorized'}),403
+    if not run_id.replace('-','').isalnum():return jsonify({'error':'invalid run identifier'}),400
+    from ml.hybrid_recommender.train import RESULTS_DIR
+    path=RESULTS_DIR/run_id/'artifact.json'
+    return (Response(path.read_text(encoding='utf-8'),mimetype='application/json'),200) if path.is_file() else (jsonify({'error':'run not found'}),404)
+
+
+@app.route('/api/recommendations/travel',methods=['POST'])
+@csrf.exempt
+def api_travel_recommendations():
+    data=request.get_json(silent=True) or request.form
+    try:
+        from ml.hybrid_recommender import recommend_travel
+        context={key:data.get(key) for key in ('origin','destination','preferred_time','maximum_budget','preferred_transport_type') if data.get(key) not in (None,'')}
+        return jsonify(recommend_travel(context,data.get('top_k',5)))
+    except (ValueError,TypeError) as e:return jsonify({'error':str(e)}),400
 
 
 @app.errorhandler(404)

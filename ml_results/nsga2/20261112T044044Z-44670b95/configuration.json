@@ -1,0 +1,15 @@
+{
+  "population_size": 12,
+  "generations": 3,
+  "crossover_probability": 0.85,
+  "mutation_probability": 0.2,
+  "max_route_length": 8,
+  "random_seed": 42,
+  "objective_count": 4,
+  "weights": {
+    "travel_time": 0.35,
+    "distance": 0.2,
+    "cost": 0.25,
+    "congestion": 0.2
+  }
+}

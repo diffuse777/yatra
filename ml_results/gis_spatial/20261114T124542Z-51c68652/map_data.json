@@ -1,0 +1,7 @@
+{
+  "crs": "EPSG:4326",
+  "stops": [],
+  "gps_observations": [],
+  "routes": [],
+  "note": "Only persisted valid WGS84 coordinates are included. No coordinates are inferred from service names."
+}
