@@ -1,0 +1,6 @@
+# Optional local development/training dependencies.
+# Vercel serverless functions use requirements.txt only: PyTorch and XGBoost
+# exceed the platform's 500 MB per-function bundle limit.
+-r requirements.txt
+torch>=2.2.0
+xgboost>=2.0.0

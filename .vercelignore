@@ -1,0 +1,13 @@
+# Local environments and generated training outputs must not enter a serverless bundle.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+instance/
+work/
+firmware/
+*.pt
+*.pth
+*.keras
+*.joblib
