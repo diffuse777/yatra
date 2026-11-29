@@ -1,0 +1,115 @@
+.approved-home .ah-illustration {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  display: block;
+  width: 64%;
+  height: auto;
+  max-height: 320px;
+  object-fit: contain;
+  object-position: right top;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .2) 8%, #000 30%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .2) 8%, #000 30%);
+}
+
+.approved-home .ah-header {
+  min-height: 82px;
+  background: #4b9fe1;
+  border-bottom-color: #77b8e8;
+  box-shadow: 0 4px 18px rgba(16, 38, 77, .12);
+}
+
+.approved-home .ah-brand {
+  width: 188px;
+  height: 58px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.approved-home .ah-brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, .28));
+}
+
+.approved-home .ah-header nav a {
+  color: #fff;
+  font-weight: 700;
+  padding: 10px 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.approved-home .ah-header nav a:hover,
+.approved-home .ah-header nav a:focus-visible {
+  border-bottom-color: #fff;
+}
+
+.approved-home .ah-header > [data-ys-assistant-toggle],
+.approved-home .ah-quick > [data-ys-assistant-toggle] {
+  display: none !important;
+}
+
+.approved-home .ah-hero {
+  min-height: 455px;
+  background: linear-gradient(90deg, #dfedfb 0%, #dfedfb 38%, #d9ebfa 68%, #d5e9f9 100%);
+}
+
+.approved-home .ah-quick {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.approved-home footer {
+  background: #4b9fe1;
+  color: #fff;
+  border-top: 1px solid #77b8e8;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .approved-home .ah-illustration {
+    width: 62%;
+    opacity: .72;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 35%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 35%);
+  }
+
+  .approved-home .ah-quick {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .approved-home .ah-illustration {
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-height: 270px;
+    opacity: .16;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 68%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 68%, transparent 100%);
+  }
+
+  .approved-home .ah-header {
+    padding: 10px 16px;
+  }
+
+  .approved-home .ah-brand {
+    width: 150px;
+    height: 48px;
+  }
+
+  .approved-home .ah-header nav {
+    justify-content: space-between;
+  }
+
+  .approved-home .ah-hero {
+    min-height: auto;
+  }
+
+  .approved-home .ah-quick {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

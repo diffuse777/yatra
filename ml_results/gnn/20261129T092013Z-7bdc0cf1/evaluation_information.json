@@ -1,0 +1,5 @@
+{
+  "split_method": "Random directed-edge split with fixed seed: 70% train, 15% validation, 15% test. Test/validation positive edges are removed from message-passing adjacency.",
+  "evaluation_set": "Held-out positive service connections + equal number of non-connection negatives.",
+  "metric_notes": "Metrics describe structural link reconstruction, not passenger demand, crowd, travel time, or route recommendations."
+}

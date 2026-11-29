@@ -3,8 +3,8 @@
   "version": 2,
   "functions": {
     "api/index.py": {
-      "includeFiles": "data/**",
-      "excludeFiles": "{.venv/**,venv/**,env/**,instance/**,work/**,firmware/**,ml_results/**,**/*.pt,**/*.pth,**/*.keras,**/*.joblib}"
+      "includeFiles": "{data/**,ml_results/**/*.json,ml_results/**/*.csv,ml_results/**/*.npy}",
+      "excludeFiles": "{.venv/**,venv/**,env/**,instance/**,work/**,firmware/**,**/*.pt,**/*.pth,**/*.keras,**/*.joblib}"
     }
   },
   "routes": [

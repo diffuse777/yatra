@@ -1,0 +1,240 @@
+{
+  "run_id": "20261129T093840Z-bc091f34",
+  "executed_at": "2026-11-29T09:38:40.326445+00:00",
+  "status": "completed",
+  "configuration": {
+    "dbscan_epsilon_km": 5.0,
+    "dbscan_min_samples": 2,
+    "coverage_radius_km": 2.0
+  },
+  "data_readiness": {
+    "total_geographical_records": 7,
+    "valid_coordinates": 7,
+    "missing_coordinates": 0,
+    "invalid_coordinates": 0,
+    "duplicate_coordinate_records": 0,
+    "unique_geographical_locations": 7,
+    "coordinate_reference_system": "EPSG:4326 (WGS 84 latitude/longitude)",
+    "csv_service_records": 144,
+    "persisted_bus_stops": 7,
+    "persisted_gps_observations": 0,
+    "persisted_travel_routes": 0,
+    "available_routes": 0,
+    "available_stops": 7,
+    "available_gps_observations": 0,
+    "spatial_demand_analysis": "unavailable: StopAnalytics records are system aggregate and have no geographic stop label."
+  },
+  "validation_report": {
+    "invalid_records": [],
+    "missing_coordinate_records": [],
+    "duplicate_coordinate_records": []
+  },
+  "map_data": {
+    "crs": "EPSG:4326",
+    "stops": [
+      {
+        "id": "stop:1",
+        "kind": "bus_stop",
+        "name": "Srivilliputhur",
+        "latitude": 9.5121,
+        "longitude": 77.6336,
+        "details": {
+          "location": "Srivilliputhur",
+          "impact_zone": null,
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      },
+      {
+        "id": "stop:2",
+        "kind": "bus_stop",
+        "name": "Krishnankovil",
+        "latitude": 9.572774,
+        "longitude": 77.678473,
+        "details": {
+          "location": "Krishnankovil",
+          "impact_zone": "university",
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      },
+      {
+        "id": "stop:3",
+        "kind": "bus_stop",
+        "name": "Alagapuri",
+        "latitude": 9.6845,
+        "longitude": 77.8567,
+        "details": {
+          "location": "Alagapuri",
+          "impact_zone": null,
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      },
+      {
+        "id": "stop:4",
+        "kind": "bus_stop",
+        "name": "T. Kalupatti",
+        "latitude": 9.7123,
+        "longitude": 77.9123,
+        "details": {
+          "location": "T. Kalupatti",
+          "impact_zone": null,
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      },
+      {
+        "id": "stop:5",
+        "kind": "bus_stop",
+        "name": "Tirumangalam",
+        "latitude": 9.8234,
+        "longitude": 78.0456,
+        "details": {
+          "location": "Tirumangalam",
+          "impact_zone": null,
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      },
+      {
+        "id": "stop:6",
+        "kind": "bus_stop",
+        "name": "Madurai Ring Road",
+        "latitude": 9.9123,
+        "longitude": 78.1234,
+        "details": {
+          "location": "Madurai",
+          "impact_zone": null,
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      },
+      {
+        "id": "stop:7",
+        "kind": "bus_stop",
+        "name": "Madurai Mattuthavani",
+        "latitude": 9.9256,
+        "longitude": 78.1345,
+        "details": {
+          "location": "Madurai",
+          "impact_zone": "train_station",
+          "major_stop": false
+        },
+        "crs": "EPSG:4326"
+      }
+    ],
+    "gps_observations": [],
+    "routes": [],
+    "note": "Only persisted valid WGS84 coordinates are included. No coordinates are inferred from service names."
+  },
+  "density_analysis": {
+    "status": "completed",
+    "cell_size_degrees": 0.1,
+    "cells": [
+      {
+        "cell_id": "95:776",
+        "point_count": 2
+      },
+      {
+        "cell_id": "96:778",
+        "point_count": 1
+      },
+      {
+        "cell_id": "97:779",
+        "point_count": 1
+      },
+      {
+        "cell_id": "98:780",
+        "point_count": 1
+      },
+      {
+        "cell_id": "99:781",
+        "point_count": 2
+      }
+    ]
+  },
+  "hotspot_analysis": {
+    "algorithm": "DBSCAN haversine",
+    "epsilon_km": 5.0,
+    "min_samples": 2,
+    "clusters": [
+      {
+        "cluster_id": 0,
+        "size": 2,
+        "centroid": {
+          "latitude": 9.91895,
+          "longitude": 78.12895
+        },
+        "point_ids": [
+          "stop:6",
+          "stop:7"
+        ]
+      }
+    ],
+    "isolated_points": [
+      "stop:1",
+      "stop:2",
+      "stop:3",
+      "stop:4",
+      "stop:5"
+    ],
+    "status": "completed"
+  },
+  "route_analysis": {
+    "completed_routes": [],
+    "incomplete_routes": [],
+    "route_count_with_spatial_geometry": 0,
+    "status": "unavailable: no persisted ordered route geometries"
+  },
+  "accessibility_analysis": {
+    "status": "completed",
+    "coverage_radius_km": 2.0,
+    "coverage_definition": "Straight-line geodesic distance only; not walking accessibility.",
+    "nearest_stop_distances_km": [
+      {
+        "point_id": "stop:1",
+        "nearest_stop_straight_line_km": 8.3504,
+        "within_configured_radius": false
+      },
+      {
+        "point_id": "stop:2",
+        "nearest_stop_straight_line_km": 8.3504,
+        "within_configured_radius": false
+      },
+      {
+        "point_id": "stop:3",
+        "nearest_stop_straight_line_km": 6.8333,
+        "within_configured_radius": false
+      },
+      {
+        "point_id": "stop:4",
+        "nearest_stop_straight_line_km": 6.8333,
+        "within_configured_radius": false
+      },
+      {
+        "point_id": "stop:5",
+        "nearest_stop_straight_line_km": 13.0522,
+        "within_configured_radius": false
+      },
+      {
+        "point_id": "stop:6",
+        "nearest_stop_straight_line_km": 1.9145,
+        "within_configured_radius": true
+      },
+      {
+        "point_id": "stop:7",
+        "nearest_stop_straight_line_km": 1.9145,
+        "within_configured_radius": true
+      }
+    ],
+    "average_nearest_stop_distance_km": 6.7498,
+    "median_nearest_stop_distance_km": 6.8333,
+    "coverage_percentage": 28.57
+  },
+  "limitations": [
+    "Bus CSV records supply stop and route identifiers but no coordinates.",
+    "No persisted BusStop, GPS telemetry, BusService, or BusRoute records were present at this run.",
+    "Location-level demand analysis is disabled because StopAnalytics is system-wide aggregate only."
+  ]
+}

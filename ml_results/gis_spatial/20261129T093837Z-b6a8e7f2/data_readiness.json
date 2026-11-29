@@ -1,0 +1,17 @@
+{
+  "total_geographical_records": 7,
+  "valid_coordinates": 7,
+  "missing_coordinates": 0,
+  "invalid_coordinates": 0,
+  "duplicate_coordinate_records": 0,
+  "unique_geographical_locations": 7,
+  "coordinate_reference_system": "EPSG:4326 (WGS 84 latitude/longitude)",
+  "csv_service_records": 144,
+  "persisted_bus_stops": 7,
+  "persisted_gps_observations": 0,
+  "persisted_travel_routes": 0,
+  "available_routes": 0,
+  "available_stops": 7,
+  "available_gps_observations": 0,
+  "spatial_demand_analysis": "unavailable: StopAnalytics records are system aggregate and have no geographic stop label."
+}

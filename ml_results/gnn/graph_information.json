@@ -1,5 +1,5 @@
 {
-  "run_id": "20261114T123954Z-b2442309",
+  "run_id": "20261129T092138Z-ecb5fc19",
   "task": "Self-supervised directed transport link prediction",
   "task_reason": "No stop-level historical labels exist: all persisted historical demand rows are System Aggregate. Positive labels are observed service connections; negatives are sampled non-connections.",
   "dataset": {

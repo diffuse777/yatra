@@ -1,0 +1,26 @@
+{
+  "run_id": "20261129T092138Z-ecb5fc19",
+  "trained_at": "2026-11-29T09:21:38.350296+00:00",
+  "task": "Self-supervised directed transport link prediction",
+  "configuration": {
+    "hidden_dim": 32,
+    "embedding_dim": 16,
+    "dropout": 0.2,
+    "learning_rate": 0.01,
+    "epochs": 80,
+    "early_stopping_patience": 12,
+    "random_seed": 42,
+    "input_dim": 4,
+    "layers": 2,
+    "optimizer": "Adam",
+    "loss": "BCEWithLogitsLoss"
+  },
+  "training_summary": {
+    "epochs_completed": 36,
+    "best_epoch": 24,
+    "best_validation_loss": 0.4868497,
+    "final_training_loss": 0.39090768,
+    "final_validation_loss": 0.52185374,
+    "duration_seconds": 2.0072
+  }
+}

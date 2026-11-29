@@ -67,7 +67,6 @@ def seed_buses():
                     via = [v.strip() for v in row.get('via_stops', '').split(';') if v.strip()]
                     b = PrivateOperator(
                         bus_number       = row['bus_number'].strip(),
-                        route_number     = row['route_number'].strip(),
                         operator_name    = row['operator'].strip(),
                         route_name       = row.get('route_name', '').strip(),
                         origin           = row['origin'].strip(),

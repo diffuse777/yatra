@@ -1,0 +1,32 @@
+/* Transit Grid — administration operations center */
+body.ys-admin { --ops-bg:#0B1422; --ops-sidebar:#101D30; --ops-panel:#152337; --ops-elevated:#1B2D43; --ops-text:#F0F5FA; --ops-muted:#A7B7C9; --ops-line:#2B3D53; --ops-blue:#48A5E8; --ops-orange:#F59A38; background: var(--ops-bg)!important; color: var(--ops-text)!important; }
+.ys-admin .top-bar { background: var(--ops-sidebar)!important; border-bottom: 1px solid var(--ops-line)!important; box-shadow: none!important; }
+.ys-admin .top-bar .brand .bus-icon { background: var(--ops-blue)!important; border-radius: 7px!important; }
+.ys-admin .top-bar .brand, .ys-admin .top-bar .brand span { color: var(--ops-text)!important; }
+.ys-admin .top-ticker, .ys-admin .top-bar .ip-badge { color: var(--ops-muted)!important; }
+.ys-admin .top-bar .passenger-btn { background: transparent!important; border: 1px solid var(--ops-line)!important; color: var(--ops-text)!important; border-radius: 6px!important; }
+.ys-admin .sidebar { background: var(--ops-sidebar)!important; border-right: 1px solid var(--ops-line)!important; }
+.ys-admin .sidebar-section-label { color: #7E91A7!important; letter-spacing: .09em!important; }
+.ys-admin .sidebar .nav-link { color: var(--ops-muted)!important; border-radius: 6px!important; }
+.ys-admin .sidebar .nav-link:hover { color: var(--ops-text)!important; background: rgba(255,255,255,.05)!important; }
+.ys-admin .sidebar .nav-link.active { color: #fff!important; background: rgba(72,165,232,.16)!important; box-shadow: inset 3px 0 var(--ops-blue)!important; }
+.ys-admin .main-content { background: var(--ops-bg)!important; color: var(--ops-text); }
+.ys-admin .main-content h1, .ys-admin .main-content h2, .ys-admin .main-content h3, .ys-admin .main-content h4, .ys-admin .main-content h5, .ys-admin .main-content h6 { color: var(--ops-text); }
+.ys-admin .main-content .text-muted { color: var(--ops-muted)!important; }
+.ys-admin .main-content .card, .ys-admin .main-content .form-card, .ys-admin .main-content .stat-card { background: var(--ops-panel)!important; border: 1px solid var(--ops-line)!important; box-shadow: none!important; color: var(--ops-text)!important; border-radius: 8px!important; }
+.ys-admin .main-content .card.text-white.bg-primary { border-left: 3px solid var(--ops-blue)!important; }
+.ys-admin .main-content .card.text-white.bg-success { border-left: 3px solid #34B68A!important; }
+.ys-admin .main-content .card.text-white.bg-warning { border-left: 3px solid var(--ops-orange)!important; }
+.ys-admin .main-content .card.text-white.bg-danger { border-left: 3px solid #E27070!important; }
+.ys-admin .main-content .card-header { background: var(--ops-elevated)!important; border-bottom: 1px solid var(--ops-line)!important; color: var(--ops-text)!important; }
+.ys-admin .main-content .table { --bs-table-bg: transparent; --bs-table-color: var(--ops-text); --bs-table-border-color: var(--ops-line); }
+.ys-admin .main-content .table thead th { background: var(--ops-elevated)!important; color: var(--ops-muted)!important; border-color: var(--ops-line)!important; }
+.ys-admin .main-content .form-control, .ys-admin .main-content .form-select { background: #0F1C2C!important; color: var(--ops-text)!important; border-color: var(--ops-line)!important; }
+.ys-admin .main-content .form-control:focus, .ys-admin .main-content .form-select:focus { border-color: var(--ops-blue)!important; box-shadow: 0 0 0 3px rgba(72,165,232,.15)!important; }
+.ys-admin .main-content .btn-primary { background: var(--ops-blue)!important; border-color: var(--ops-blue)!important; color: #061426!important; font-weight: 800; }
+.ys-admin .main-content .btn-outline-secondary { color: var(--ops-muted)!important; border-color: var(--ops-line)!important; }
+.ys-admin .main-content .page-header-strip, .ys-admin .main-content .model-header-panel, .ys-admin .main-content .models-hero { background: var(--ops-panel)!important; border: 1px solid var(--ops-line)!important; box-shadow: none!important; }
+.ys-admin .main-content .page-header-strip::before, .ys-admin .main-content .models-hero::before { display: none!important; }
+.ys-admin .main-content .table-responsive { border-color: var(--ops-line)!important; }
+.ys-admin .main-content .alert-info { background: rgba(72,165,232,.1); border-color: rgba(72,165,232,.3); color: #CBEAFF; }
+.ys-admin :focus-visible { outline: 3px solid rgba(72,165,232,.55)!important; outline-offset: 2px; }

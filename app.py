@@ -8,6 +8,7 @@ from datetime import datetime, time, timedelta, date
 from enum import Enum
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Integer, and_, or_, func
+from sqlalchemy.exc import IntegrityError
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException, NotFound, BadRequest, Unauthorized, Forbidden, MethodNotAllowed, RequestTimeout, RequestEntityTooLarge, TooManyRequests, InternalServerError, ServiceUnavailable, GatewayTimeout
@@ -16,6 +17,9 @@ from flask_wtf.csrf import CSRFProtect
 import os
 import time
 import base64
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.abspath(os.path.dirname(__file__)), '.env'))
 try:
     import requests
 except ImportError:
@@ -29,9 +33,12 @@ def create_admin_user():
     # Check if admin user already exists
     admin = User.query.filter_by(username='admin').first()
     if not admin:
+        password = os.environ.get('ADMIN_PASSWORD')
+        if not password:
+            return None
         admin = User(
             username='admin',
-            password_hash=generate_password_hash('admin123', method='pbkdf2:sha256'),
+            password_hash=generate_password_hash(password, method='pbkdf2:sha256'),
             is_admin=True
         )
         db.session.add(admin)
@@ -43,7 +50,11 @@ def create_admin_user():
 
 app = Flask(__name__)
 # Use environment variable for SECRET_KEY if available, otherwise generate one
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', os.urandom(24).hex())
+if os.environ.get('VERCEL') and not os.environ.get('SECRET_KEY'):
+    raise RuntimeError('Set a stable SECRET_KEY in the deployment environment.')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or os.urandom(24).hex()
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
+                  SESSION_COOKIE_SECURE=bool(os.environ.get('VERCEL')))
 # For Vercel serverless, use /tmp directory for SQLite, otherwise use instance folder
 if os.environ.get('VERCEL'):
     db_path = '/tmp/bus_system.db'
@@ -53,7 +64,13 @@ else:
     _instance_dir = os.path.join(_base_dir, 'instance')
     os.makedirs(_instance_dir, exist_ok=True)
     db_path = os.path.join(_instance_dir, 'bus_system.db')
-app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
+database_url = os.environ.get('DATABASE_URL', '')
+if database_url.startswith(('postgres://', 'postgresql://')):
+    database_url = 'postgresql+psycopg://' + database_url.split('://', 1)[1]
+if os.environ.get('VERCEL') and not database_url:
+    raise RuntimeError('Set DATABASE_URL to a persistent database before deploying.')
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url or f'sqlite:///{db_path}'
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['PER_PAGE'] = 10
 db = SQLAlchemy(app)
@@ -995,6 +1012,8 @@ def before_request():
             return redirect(url_for('login'))
 @app.route('/create-admin')
 def create_admin_account():
+    if not current_user.is_authenticated or not current_user.is_admin:
+        abort(403)
     admin = create_admin_user()
     if admin:
         return 'Admin user created successfully!', 200
@@ -1375,11 +1394,72 @@ def passengers_home():
         if origin and destination and (origin, destination) not in seen_pairs:
             seen_pairs.add((origin, destination))
             route_pairs.append((origin, destination))
+    # Build the homepage overview from ordered stops that actually occur in
+    # stored services. The selected cities form a readable corridor overview;
+    # a line may omit minor intermediate stops, but never invents a service.
+    network_city_names = {
+        name.casefold(): name for name in (
+            'Bengaluru', 'Coimbatore', 'Salem', 'Chennai', 'Villupuram',
+            'Trichy', 'Madurai', 'Tirumangalam', 'T. Kalupatti', 'Krishnankovil',
+            'Srivilliputhur', 'Rajapalayam'
+        )
+    }
+    network_routes = []
+    seen_network_routes = set()
+    for service in active_services:
+        ordered_stops = [service['origin'], *(service.get('via_routes') or []), service['destination']]
+        visible_stops = []
+        for raw_stop in ordered_stops:
+            stop = (raw_stop or '').strip()
+            canonical = network_city_names.get(stop.casefold())
+            if canonical and (not visible_stops or visible_stops[-1] != canonical):
+                visible_stops.append(canonical)
+        for origin, destination in zip(visible_stops, visible_stops[1:]):
+            pair = (origin, destination)
+            if pair not in seen_network_routes:
+                seen_network_routes.add(pair)
+                network_routes.append(pair)
+    preferred_network_links = (
+        ('Bengaluru', 'Salem'), ('Coimbatore', 'Salem'),
+        ('Salem', 'Chennai'), ('Chennai', 'Villupuram'),
+        ('Villupuram', 'Trichy'), ('Trichy', 'Madurai'),
+        ('Salem', 'Madurai'), ('Madurai', 'Tirumangalam'),
+        ('Tirumangalam', 'T. Kalupatti'),
+        ('T. Kalupatti', 'Krishnankovil'),
+        ('Krishnankovil', 'Srivilliputhur'),
+        ('Srivilliputhur', 'Rajapalayam')
+    )
+    configured_south_corridor = {
+        ('Madurai', 'Tirumangalam'),
+        ('Tirumangalam', 'T. Kalupatti'),
+        ('T. Kalupatti', 'Krishnankovil'),
+        ('Krishnankovil', 'Srivilliputhur'),
+        ('Srivilliputhur', 'Rajapalayam')
+    }
+    ordered_network_routes = []
+    for first, second in preferred_network_links:
+        if (first, second) in configured_south_corridor:
+            ordered_network_routes.append((first, second))
+        for candidate in ((first, second), (second, first)):
+            if candidate in seen_network_routes and candidate not in ordered_network_routes:
+                ordered_network_routes.append(candidate)
+    network_routes = ordered_network_routes
+    if not network_routes:
+        network_routes = route_pairs[:12]
+    # Use stored service locations first, then known mapped cities. This keeps
+    # the passenger search suggestions useful without inventing destinations.
+    city_suggestions = sorted(
+        {name.strip() for name in locations if name and name.strip()} |
+        {name.title() for name in CITY_COORDS.keys() if name},
+        key=str.casefold,
+    )
     return render_template('apassengers/index.html',
                            active_services=active_services,
                            active_service_count=len(active_services),
                            connected_location_count=len(locations),
                            featured_routes=route_pairs[:6],
+                           network_routes=network_routes,
+                           city_suggestions=city_suggestions,
                            today_date=_d.today().strftime('%Y-%m-%d'))
 
 def get_weather_recommendations(weather_data, city_type='destination'):
@@ -5074,19 +5154,13 @@ def generate_safety_tips(route_data, weather):
 
 @app.route('/travel-guide')
 def travel_guide():
-    """Travel Guide System - Main page"""
-    # Get all educational institutions
-    institutions = EducationalInstitution.query.all()
-    
-    # Get popular routes
-    popular_routes = TravelRoute.query.order_by(TravelRoute.created_at.desc()).limit(5).all()
-    
-    return render_template('travel_guide/index.html',
-                         institutions=institutions,
-                         popular_routes=popular_routes)
+    """Retired passenger page; retain the route for legacy inbound links."""
+    return redirect(url_for('passengers_home'))
 
 @app.route('/travel-guide/plan', methods=['GET', 'POST'])
 def travel_guide_plan():
+    """Retired passenger page; retain the route for legacy inbound links."""
+    return redirect(url_for('passengers_home'))
     """Plan a travel route"""
     if request.method == 'POST':
         origin = request.form.get('origin', '').strip()
@@ -5151,6 +5225,8 @@ def travel_guide_plan():
 
 @app.route('/travel-guide/results/<int:route_id>')
 def travel_guide_results(route_id):
+    """Retired passenger page; retain the route for legacy inbound links."""
+    return redirect(url_for('passengers_home'))
     """Display travel route results with animated step-by-step guide"""
     route = TravelRoute.query.get_or_404(route_id)
     
@@ -5377,7 +5453,7 @@ def passenger_timetables():
                            all_cities=sorted(all_cities),
                            today=today_str,
                            max_date=max_date_str,
-                           today_date=today_str,
+                           today_date=(travel_date.strftime('%Y-%m-%d') if hasattr(travel_date, 'strftime') else (travel_date or today_str)),
                            show_live_bus_map=show_live_bus_map,
                            route_tourism=route_tourism)
 
@@ -5975,6 +6051,7 @@ def api_weather():
             'wind_speed':  weather.get('wind_speed'),
             'condition':   condition,
             'icon':        cond_icon,
+            'source':      weather.get('source', 'unknown'),
         },
         'suggestions': [s.get('message','') for s in suggestions],
         'travel_tips': travel_tips,
@@ -6928,19 +7005,361 @@ def _assistant_transport_context(message):
     }
 
 
+_SAARTHI_TAMIL_CITIES = {
+    'சென்னை': 'Chennai', 'பெங்களூரு': 'Bengaluru', 'பெங்களூர்': 'Bengaluru',
+    'மதுரை': 'Madurai', 'கோயம்புத்தூர்': 'Coimbatore', 'கோவை': 'Coimbatore',
+    'திருச்சி': 'Trichy', 'சேலம்': 'Salem', 'திருப்பூர்': 'Tirupur',
+    'ஈரோடு': 'Erode', 'திண்டுக்கல்': 'Dindigul', 'வேலூர்': 'Vellore',
+    'ஸ்ரீவில்லிபுத்தூர்': 'Srivilliputhur', 'கிருஷ்ணன்கோவில்': 'Krishnankovil',
+}
+
+
+def _saarthi_language(text):
+    return 'ta' if any('\u0b80' <= char <= '\u0bff' for char in (text or '')) else 'en'
+
+
+def _saarthi_minutes(start, end):
+    if not start or not end:
+        return None
+    value = (end.hour * 60 + end.minute) - (start.hour * 60 + start.minute)
+    if value < 0:
+        value += 24 * 60
+    return value
+
+
+def _saarthi_catalogue():
+    local = LocalBus.query.filter_by(is_active=True).all()
+    private = PrivateOperator.query.filter_by(is_active=True).all()
+    trains = TrainSchedule.query.filter_by(is_active=True).all()
+    flights = FlightSchedule.query.filter_by(is_active=True).all()
+    cities = set(PLACES_LIST)
+    for row in local + private:
+        cities.update(value.strip() for value in (row.origin, row.destination) if value and value.strip())
+    for row in trains:
+        cities.update(value.strip() for value in (row.origin_station, row.destination_station) if value and value.strip())
+    for row in flights:
+        cities.update(value.strip() for value in (row.origin_airport, row.destination_airport) if value and value.strip())
+    return local, private, trains, flights, sorted(cities, key=len, reverse=True)
+
+
+def _saarthi_route_entities(message, context, cities):
+    import re as _re
+    aliases = {
+        'bangalore': 'Bengaluru', 'madras': 'Chennai', 'krishnankoil': 'Krishnankovil',
+        'srivilliputtur': 'Srivilliputhur', 'coimbatore': 'Coimbatore',
+    }
+    normalized = message or ''
+    for tamil, english in _SAARTHI_TAMIL_CITIES.items():
+        normalized = normalized.replace(tamil, english)
+    lowered = normalized.lower()
+
+    def canonical(raw):
+        value = (raw or '').strip(' ?.').lower()
+        if value in aliases:
+            return aliases[value]
+        for city in cities:
+            candidate = city.lower()
+            if candidate == value or candidate in value or value in candidate:
+                if 'airport' in candidate or 'station' in candidate:
+                    continue
+                return city
+        for known in PLACES_LIST:
+            if known.lower() == value or known.lower() in value:
+                return known
+        return None
+
+    match = _re.search(r'\bfrom\s+(.+?)\s+to\s+(.+?)(?:\?|$|\b(?:by|on|for|today|tomorrow|compare|based)\b)', lowered)
+    origin = canonical(match.group(1)) if match else None
+    destination = canonical(match.group(2)) if match else None
+    if match:
+        return origin, destination
+    if not (origin and destination):
+        mentions = []
+        search_terms = [(name.lower(), name) for name in PLACES_LIST]
+        search_terms += [(alias, city) for alias, city in aliases.items()]
+        for term, city in search_terms:
+            index = lowered.find(term)
+            if index >= 0 and city not in [entry[1] for entry in mentions]:
+                mentions.append((index, city))
+        mentions.sort()
+        if len(mentions) >= 2:
+            origin, destination = mentions[0][1], mentions[1][1]
+        elif len(mentions) == 1:
+            destination = mentions[0][1]
+    origin = origin or context.get('origin')
+    destination = destination or context.get('destination')
+    return origin, destination
+
+
+def _saarthi_route_match(value, city):
+    return bool(value and city and (city.lower() in value.lower() or value.lower() in city.lower()))
+
+
+def _saarthi_service_records(origin, destination, requested_modes=None):
+    local, private, trains, flights, _ = _saarthi_catalogue()
+    modes = set(requested_modes or ('bus', 'train', 'flight'))
+    records = []
+    if 'bus' in modes:
+        for source, row in [('Government bus', item) for item in local] + [('Private bus', item) for item in private]:
+            if not (_saarthi_route_match(row.origin, origin) and _saarthi_route_match(row.destination, destination)):
+                continue
+            operator = getattr(row, 'operator', None) or getattr(row, 'operator_name', None) or 'Operator unavailable'
+            records.append({
+                'mode': 'Bus', 'service': row.bus_number, 'operator': operator,
+                'departure': row.departure_time.strftime('%H:%M') if row.departure_time else None,
+                'arrival': row.arrival_time.strftime('%H:%M') if row.arrival_time else None,
+                'duration_minutes': _saarthi_minutes(row.departure_time, row.arrival_time),
+                'fare': float(row.fare) if row.fare is not None else None,
+                'category': source,
+            })
+    if 'train' in modes:
+        for row in trains:
+            if _saarthi_route_match(row.origin_station, origin) and _saarthi_route_match(row.destination_station, destination):
+                records.append({
+                    'mode': 'Train', 'service': f'{row.train_number} · {row.train_name}', 'operator': 'Indian Railways schedule',
+                    'departure': row.departure_time.strftime('%H:%M') if row.departure_time else None,
+                    'arrival': row.arrival_time.strftime('%H:%M') if row.arrival_time else None,
+                    'duration_minutes': _saarthi_minutes(row.departure_time, row.arrival_time),
+                    'fare': None, 'category': 'Stored train schedule',
+                })
+    if 'flight' in modes:
+        for row in flights:
+            if _saarthi_route_match(row.origin_airport, origin) and _saarthi_route_match(row.destination_airport, destination):
+                records.append({
+                    'mode': 'Flight', 'service': row.flight_number, 'operator': row.airline,
+                    'departure': row.departure_time.strftime('%H:%M') if row.departure_time else None,
+                    'arrival': row.arrival_time.strftime('%H:%M') if row.arrival_time else None,
+                    'duration_minutes': _saarthi_minutes(row.departure_time, row.arrival_time),
+                    'fare': None, 'category': 'Stored flight schedule',
+                })
+    return records
+
+
+def _saarthi_item(record):
+    duration = record.get('duration_minutes')
+    fields = [
+        {'label': 'Mode', 'value': record.get('mode') or 'Unavailable'},
+        {'label': 'Operator', 'value': record.get('operator') or 'Unavailable'},
+        {'label': 'Schedule', 'value': f"{record.get('departure') or '—'} → {record.get('arrival') or '—'}"},
+        {'label': 'Duration', 'value': f'{duration // 60}h {duration % 60}m' if duration is not None else 'Unavailable'},
+        {'label': 'Fare', 'value': f"₹{record['fare']:.0f}" if record.get('fare') is not None else 'Unavailable in project data'},
+    ]
+    return {'title': record.get('service') or 'Transport service', 'category': record.get('category'), 'fields': fields}
+
+
+def _saarthi_comparison(message, origin, destination, language):
+    lowered = message.lower()
+    requested = {mode for mode in ('bus', 'train', 'flight') if mode in lowered or f'{mode}s' in lowered}
+    records = _saarthi_service_records(origin, destination, requested or None)
+    link = {'label': f'View {origin} to {destination} services', 'url': url_for('passenger_timetables', origin=origin, destination=destination)}
+    if not records:
+        answer = (f'{origin} முதல் {destination} வரை சரிபார்க்கப்பட்ட சேவை பதிவுகள் கிடைக்கவில்லை.' if language == 'ta'
+                  else f'I could not find a verified active bus, train, or flight record from {origin} to {destination} in the current catalogue.')
+        return {'intent': 'transport_comparison', 'answer': answer, 'items': [], 'links': [link]}
+    priced = [record for record in records if record.get('fare') is not None]
+    fastest = min((record for record in records if record.get('duration_minutes') is not None), key=lambda row: row['duration_minutes'], default=None)
+    cheapest = min(priced, key=lambda row: row['fare'], default=None)
+    summary = f'I found {len(records)} verified service record(s) from {origin} to {destination}.'
+    if cheapest:
+        summary += f" Lowest displayed fare: {cheapest['service']} at ₹{cheapest['fare']:.0f}."
+    if fastest:
+        summary += f" Shortest stored schedule: {fastest['service']} ({fastest['duration_minutes'] // 60}h {fastest['duration_minutes'] % 60}m)."
+    if any(record['mode'] in ('Train', 'Flight') and record.get('fare') is None for record in records):
+        summary += ' Train or flight fares are not stored, so a complete fare comparison is unavailable.'
+    if language == 'ta':
+        summary = f'{origin} முதல் {destination} வரை {len(records)} சரிபார்க்கப்பட்ட சேவை பதிவுகள் கிடைத்தன. கீழே உள்ள நேரம் மற்றும் கட்டண விவரங்களை ஒப்பிடலாம். கிடைக்காத கட்டணங்கள் உருவாக்கப்படவில்லை.'
+    return {'intent': 'transport_comparison', 'answer': summary, 'items': [_saarthi_item(row) for row in records[:8]], 'links': [link]}
+
+
+def _saarthi_crowd_response(origin, destination, language):
+    query = CrowdPrediction.query
+    if origin or destination:
+        terms = [value for value in (origin, destination) if value]
+        clauses = []
+        for value in terms:
+            clauses.extend([CrowdPrediction.stop_name.ilike(f'%{value}%'), CrowdPrediction.stop_location.ilike(f'%{value}%')])
+        query = query.filter(or_(*clauses))
+    rows = query.order_by(CrowdPrediction.prediction_date.desc(), CrowdPrediction.prediction_hour.desc()).limit(6).all()
+    if not rows:
+        answer = ('இந்த வழிக்கான நம்பகமான சேவை-நிலை கூட்டத் தகவல் தற்போது இல்லை. கிடைக்காத சதவீதத்தை நான் உருவாக்கமாட்டேன்.' if language == 'ta'
+                  else 'Reliable service-level crowd or occupancy data is not available for this request. I will not infer a crowd percentage from system-wide demand forecasts. You can compare published schedules instead.')
+        return {'intent': 'crowd_assistance', 'answer': answer, 'items': [], 'links': [{'label': 'Compare available schedules', 'url': url_for('passenger_timetables', origin=origin or '', destination=destination or '')}]}
+    items = []
+    for row in rows:
+        items.append({
+            'title': row.stop_name,
+            'category': 'Model-predicted stop demand',
+            'fields': [
+                {'label': 'Forecast period', 'value': f"{row.prediction_date.strftime('%Y-%m-%d')} {row.prediction_hour:02d}:00"},
+                {'label': 'Predicted passengers', 'value': str(row.predicted_passengers)},
+                {'label': 'Confidence', 'value': f'{row.confidence_level:.0%}' if row.confidence_level is not None else 'Unavailable'},
+                {'label': 'Data type', 'value': 'Prediction; not measured vehicle occupancy'},
+            ],
+        })
+    answer = 'These are model-predicted passenger counts at stops, not measured occupancy for an individual bus or train.'
+    if language == 'ta':
+        answer = 'இவை நிறுத்தங்களுக்கான மாதிரி கணித்த பயணிகள் எண்ணிக்கைகள்; தனிப்பட்ட பேருந்து அல்லது ரயிலின் நேரடி நிரம்பல் அளவு அல்ல.'
+    return {'intent': 'crowd_assistance', 'answer': answer, 'items': items, 'links': [{'label': 'Open timetable comparison', 'url': url_for('passenger_timetables', origin=origin or '', destination=destination or '')}]}
+
+
+def _saarthi_route_response(origin, destination, language):
+    try:
+        from pathlib import Path
+        path = Path(app.root_path) / 'ml_results' / 'nsga2' / 'latest_run.json'
+        result = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None
+    except (OSError, ValueError, TypeError):
+        result = None
+    same_run = bool(result and result.get('source', '').lower() == origin.lower() and result.get('destination', '').lower() == destination.lower())
+    if same_run and result.get('pareto_routes'):
+        routes = result['pareto_routes'][:5]
+        items = []
+        for route in routes:
+            sequence = route.get('route_sequence') or route.get('nodes') or []
+            items.append({'title': ' → '.join(sequence) if sequence else route.get('route_id', 'Optimized route'), 'category': 'Saved NSGA-II Pareto route', 'fields': [
+                {'label': 'Travel time', 'value': f"{route.get('travel_time_minutes', 0):.0f} min"},
+                {'label': 'Distance', 'value': f"{route.get('distance_km', 0):.1f} km (estimated where documented)"},
+                {'label': 'Cost', 'value': f"₹{route.get('cost_inr', 0):.0f}"},
+                {'label': 'Congestion', 'value': f"{route.get('congestion_score', 0):.2f}"},
+            ]})
+        answer = f'These alternatives come from saved NSGA-II run {result.get("run_id")}. They are Pareto trade-offs; no single route is best for every preference.'
+        if language == 'ta':
+            answer = 'இந்த மாற்று வழிகள் சேமிக்கப்பட்ட NSGA-II முடிவிலிருந்து வருகின்றன. நேரம், தூரம், செலவு மற்றும் நெரிசல் இடையிலான சமநிலையை காட்டுகின்றன.'
+        return {'intent': 'route_comparison', 'answer': answer, 'items': items, 'links': [{'label': 'Open journey planner', 'url': url_for('travel_planner', origin=origin, destination=destination)}]}
+    ordinary = _saarthi_comparison('compare bus train flight', origin, destination, language)
+    ordinary['intent'] = 'route_comparison'
+    ordinary['answer'] = ('இந்த வழிக்கான பொருந்தும் NSGA-II முடிவு சேமிக்கப்படவில்லை. கிடைக்கக்கூடிய உண்மையான அட்டவணைகளை மட்டும் காட்டுகிறேன். ' if language == 'ta'
+                          else 'No matching saved NSGA-II optimization run exists for this route. Here are the ordinary verified schedule comparisons instead. ') + ordinary['answer']
+    return ordinary
+
+
+def _saarthi_recommendation_response(origin, destination, language):
+    try:
+        from ml.hybrid_recommender import recommend_travel
+        result = recommend_travel({'origin': origin, 'destination': destination}, 5)
+    except (ImportError, ValueError, OSError, TypeError):
+        result = None
+    recommendations = (result or {}).get('recommendations') or []
+    if not recommendations:
+        return {'intent': 'recommendation', 'answer': 'No persisted content/context recommendation is available for this route. I have not generated a substitute.', 'items': [], 'links': [{'label': 'Open journey planner', 'url': url_for('travel_planner', origin=origin, destination=destination)}]}
+    items = []
+    for row in recommendations:
+        items.append({'title': row.get('name') or row.get('item_id'), 'category': row.get('category', 'Transport recommendation'), 'fields': [
+            {'label': 'Operator', 'value': row.get('operator') or 'Unavailable'},
+            {'label': 'Schedule', 'value': f"{row.get('departure_time') or '—'} → {row.get('arrival_time') or '—'}"},
+            {'label': 'Fare', 'value': f"₹{row['fare']:.0f}" if row.get('fare') is not None else 'Unavailable'},
+            {'label': 'Hybrid score', 'value': f"{row.get('hybrid_score', 0):.2f}"},
+            {'label': 'Reason', 'value': row.get('explanation') or 'Matches the current travel context'},
+        ]})
+    answer = 'Recommendations use real catalogue attributes plus the current request context. Collaborative filtering is inactive because genuine interaction history is insufficient.'
+    if language == 'ta':
+        answer = 'இந்த பரிந்துரைகள் உண்மையான சேவை விவரங்களையும் தற்போதைய பயண சூழலையும் பயன்படுத்துகின்றன. போதுமான உண்மையான பயனர் வரலாறு இல்லாததால் collaborative filtering செயலற்றது.'
+    return {'intent': 'recommendation', 'answer': answer, 'items': items, 'links': [{'label': 'Compare all matching services', 'url': url_for('passenger_timetables', origin=origin, destination=destination)}]}
+
+
+def _saarthi_ai_response(message, context):
+    import re as _re
+    text = ' '.join((message or '').strip().split())
+    language = _saarthi_language(text)
+    lowered = text.lower()
+    local, private, trains, flights, cities = _saarthi_catalogue()
+    origin, destination = _saarthi_route_entities(text, context, cities)
+    new_context = {'origin': origin, 'destination': destination, 'language': language}
+
+    if any(term in lowered for term in ('track my trip', 'track trip', 'vehicle location', 'gps', 'live location')) or any(term in text for term in ('வாகன இருப்பிடம்', 'பயணத்தை கண்காணி')):
+        return {'intent': 'tracking_excluded', 'answer': ('SAARTHI AI பயண அல்லது வாகன கண்காணிப்பு கட்டளைகளை செயல்படுத்தாது. பயண ஒப்பீடு, வழிகள், கூட்டம் மற்றும் சுற்றுலா உதவியை நான் வழங்க முடியும்.' if language == 'ta' else 'SAARTHI AI does not process trip tracking, vehicle-location, or GPS commands. I can help with transport comparisons, routes, crowd information, recommendations, and tourist places.'), 'items': [], 'links': [], '_context': new_context}
+
+    weather_terms = ('weather', 'forecast', 'temperature', 'humidity', 'wind', 'raining', 'rainfall')
+    if any(term in lowered for term in weather_terms):
+        response = _assistant_transport_context(text)
+        response['_context'] = new_context
+        return response
+
+    navigation = {
+        'journey planner': ('Open journey planner', 'travel_planner'), 'plan journey': ('Open journey planner', 'travel_planner'),
+        'timetable': ('Open timetables', 'passenger_timetables'), 'bus services': ('Browse bus services', 'passenger_timetables'),
+        'tourist places': ('Open Tourist Places', 'tourism_page'), 'travel guide': ('Open Tourist Places', 'tourism_page'),
+        'train map': ('Open Train Maps', 'train_map'), 'travel plan': ('Open Travel Plan', 'passenger_dashboard'),
+    }
+    if any(term in lowered for term in ('open ', 'where can i', 'where do i', 'take me to')):
+        for phrase, (label, endpoint) in navigation.items():
+            if phrase in lowered:
+                response = {'intent': 'navigation', 'answer': f'{label}.', 'items': [], 'links': [{'label': label, 'url': url_for(endpoint)}], '_context': new_context}
+                return response
+
+    if any(term in lowered for term in ('what can you', 'your capabilities')) or ('help me' in lowered and not (origin and destination)) or any(term in text for term in ('என்ன உதவி', 'என்ன செய்ய')):
+        answer = ('பேருந்து, ரயில் மற்றும் விமான ஒப்பீடு, வழி ஒப்பீடு, கூட்டத் தகவல், பயண பரிந்துரைகள், சுற்றுலா இடங்கள் மற்றும் இணையதள வழிகாட்டுதலில் உதவ முடியும்.' if language == 'ta' else 'I can compare stored bus, train, and flight services; compare routes; explain verified crowd information; retrieve content/context recommendations; suggest stored tourist places; and guide you to passenger pages. I do not handle tracking, payments, or bookings.')
+        return {'intent': 'help', 'answer': answer, 'items': [], 'links': [{'label': 'Open journey planner', 'url': url_for('travel_planner')}, {'label': 'Browse Tourist Places', 'url': url_for('tourism_page')}], '_context': new_context}
+
+    tourism_terms = ('tourist', 'attraction', 'places to visit', 'visit in', 'sightseeing', 'destination')
+    if any(term in lowered for term in tourism_terms) or any(term in text for term in ('சுற்றுலா', 'பார்க்க வேண்டிய இடங்கள்')):
+        place = destination or origin
+        if not place:
+            return {'intent': 'tourism_missing_destination', 'answer': 'Tell me which city you want to explore.', 'items': [], 'links': [{'label': 'Open Tourist Places', 'url': url_for('tourism_page')}], '_context': new_context}
+        spots = _sort_tourism_spots(_dedupe_tourism_spots(get_tourism_spots(place) or []))[:6]
+        items = [{'title': spot.get('name', 'Tourist place'), 'category': spot.get('type') or 'Tourism record', 'fields': [{'label': 'Distance', 'value': spot.get('distance') or 'Unavailable'}, {'label': 'Timings', 'value': spot.get('timings') or 'Verify locally'}]} for spot in spots]
+        answer = (f'{place} நகரத்திற்கான {len(items)} சேமிக்கப்பட்ட சுற்றுலா இடங்கள் கிடைத்தன. நேரம் மற்றும் நுழைவு விதிகளை பயணத்திற்கு முன் சரிபார்க்கவும்.' if language == 'ta' else f'I found {len(items)} stored tourist-place record(s) for {place}. Verify opening hours and entry conditions before travelling.')
+        if not items:
+            answer = f'I do not have stored tourist-place records for {place}; I will not invent attractions.'
+        return {'intent': 'tourism', 'answer': answer, 'items': items, 'links': [{'label': f'Open {place} Tourist Places', 'url': url_for('tourism_page', destination=place)}], '_context': new_context}
+
+    if any(term in lowered for term in ('crowd', 'crowded', 'congestion', 'occupancy', 'less crowded', 'peak time')) or any(term in text for term in ('கூட்டம்', 'நெரிசல்')):
+        response = _saarthi_crowd_response(origin, destination, language)
+        response['_context'] = new_context
+        return response
+
+    if not (origin and destination):
+        explicit_route = _re.search(r'\bfrom\s+(.+?)\s+to\s+(.+?)(?:\?|$)', lowered)
+        if explicit_route:
+            raw_origin = explicit_route.group(1).strip().title()
+            raw_destination = explicit_route.group(2).strip().title()
+            return {
+                'intent': 'unsupported_location',
+                'answer': f'I understood the requested journey from {raw_origin} to {raw_destination}, but one or both locations are not represented in the current Yatra Saarthi catalogue.',
+                'items': [],
+                'links': [{'label': 'Browse supported timetables', 'url': url_for('passenger_timetables')}],
+                '_context': new_context,
+            }
+        answer = ('தொடக்க இடம் மற்றும் இலக்கை குறிப்பிடுங்கள். உதாரணம்: “சென்னையிலிருந்து மதுரைக்கு பேருந்து மற்றும் ரயிலை ஒப்பிடு”.' if language == 'ta' else 'Please include both origin and destination. For example: “Compare buses and trains from Chennai to Bengaluru.”')
+        return {'intent': 'missing_route', 'answer': answer, 'items': [], 'links': [{'label': 'Open journey planner', 'url': url_for('travel_planner')}], '_context': new_context}
+
+    if any(term in lowered for term in ('recommend', 'suggest service', 'best service', 'suitable')) or any(term in text for term in ('பரிந்துரை', 'சிறந்த சேவை')):
+        response = _saarthi_recommendation_response(origin, destination, language)
+    elif any(term in lowered for term in ('route', 'best route', 'alternative route')) or any(term in text for term in ('வழி', 'மாற்று வழி')):
+        response = _saarthi_route_response(origin, destination, language)
+    else:
+        response = _saarthi_comparison(text, origin, destination, language)
+    response['_context'] = new_context
+    return response
+
+
 @app.route('/api/assistant/query', methods=['POST'])
 @csrf.exempt
 def passenger_assistant_query():
     """Site-wide passenger assistance endpoint backed by current project data."""
     payload = request.get_json(silent=True) or request.form or {}
+    if payload.get('action') == 'clear':
+        session.pop('saarthi_ai_context', None)
+        session.pop('saarthi_ai_history', None)
+        return jsonify({'ok': True})
     message = payload.get('message', '')
     if not isinstance(message, str):
         return jsonify({'error': 'Message must be text.'}), 400
     if len(message.strip()) > 500:
         return jsonify({'error': 'Please keep your question under 500 characters.'}), 400
+    if not message.strip():
+        return jsonify({'error': 'Please enter a travel question.'}), 400
+    now = time.time()
+    recent = [stamp for stamp in session.get('saarthi_ai_requests', []) if now - stamp < 60]
+    if len(recent) >= 25:
+        return jsonify({'error': 'Too many requests. Please wait a moment and try again.'}), 429
+    session['saarthi_ai_requests'] = recent + [now]
     try:
-        response = _assistant_transport_context(message)
-        response['source'] = 'Yatra Saarthi transport catalogue'
+        response = _saarthi_ai_response(message, session.get('saarthi_ai_context', {}))
+        session['saarthi_ai_context'] = response.pop('_context', {})
+        history = session.get('saarthi_ai_history', [])
+        history.extend([{'role': 'user', 'text': message[:160]}, {'role': 'assistant', 'text': response.get('answer', '')[:160]}])
+        session['saarthi_ai_history'] = history[-6:]
+        response['source'] = 'Verified Yatra Saarthi project data'
         return jsonify(response)
     except Exception:
         app.logger.exception('Passenger assistant query failed')
@@ -7273,7 +7692,7 @@ def api_live_flights():
                         'dep_airport': dep_airport, 'arr_airport': arr_airport, 'flights': [],
                         'setup_url': 'https://aviationstack.com/signup/free'})
 
-    api_key = os.getenv('AVIATIONSTACK_KEY', 'd6d59dcf080219b7bc215d8e0da6f6e4').strip()
+    api_key = (os.getenv('AVIATIONSTACK_KEY') or os.getenv('AVIATIONSTACK_API_KEY') or '').strip()
 
     if not api_key:
         return jsonify({
@@ -7450,10 +7869,12 @@ STATION_INFO = {
 
 @app.route('/api/live-trains')
 def api_live_trains():
-    """
-    Fetch trains between stations via IRCTC RapidAPI.
-    Requires IRCTC_RAPIDAPI_KEY environment variable.
-    Free tier: https://rapidapi.com/IRCTCAPI/api/irctc1
+    """Return verified timetable services between two mapped railway stations.
+
+    RailEngine is used for live station-board data where it can answer the
+    request.  Its public API intentionally does not offer a station-to-station
+    timetable search endpoint; for dated journey searches we use the public
+    Indian Railways timetable feed and label its source in the response.
     """
     origin_city  = request.args.get('origin', '').strip()
     dest_city    = request.args.get('destination', '').strip()
@@ -7510,14 +7931,16 @@ def api_live_trains():
     if requests is None:
         return jsonify({'status': 'error', 'message': 'requests library not installed', 'trains': []})
 
-    api_key = os.getenv('ERAIL_API_KEY', 'rr_a28ltnhisoix4sai2aavfwy3vk2lprsa').strip()
+    api_key = (os.getenv('RAILENGINE_API_KEY') or '').strip()
 
     if not api_key:
         return jsonify({
             'status': 'no_key',
-            'message': 'erail.in API key not configured.',
+            'message': 'RailEngine API key is not configured for this Flask process.',
             'from_code': from_code, 'to_code': to_code,
-            'trains': [], 'setup_url': 'https://erail.in',
+            'from_name': (STATION_INFO.get(from_code) or ('',))[0] if from_code else '',
+            'to_name': (STATION_INFO.get(to_code) or ('',))[0] if to_code else '',
+            'trains': [], 'setup_url': 'https://railengine.vercel.app/docs',
         })
 
     if not from_code or not to_code:
@@ -7555,91 +7978,101 @@ def api_live_trains():
             return ''
 
     def _fetch_trains_erail(src_code, dst_code, erail_date, timeout=20):
-        """Call erail.in and return list of parsed train dicts (empty list on failure)."""
-        url = (f'https://erail.in/rail/getTrains.aspx'
-               f'?TrainNo=&Station_From={src_code}&Station_To={dst_code}'
-               f'&TrainDate={erail_date}&ServiceID=4&STFLAG=Y&ENDFLAG=Y&LangID=0&APIKey={api_key}')
-        resp = requests.get(url, timeout=timeout)
-        if resp.status_code != 200 or not resp.text.strip():
-            return []
-        raw_records = resp.text.strip().split('^')
+        """Fetch actual station-to-station timetable records from eRail.
+
+        RailEngine's ``/trains/search`` accepts a train number or train name,
+        not a station code.  Querying it with ``SBC``/``MDU`` caused unrelated
+        trains and upstream rate-limit errors.  This feed is purpose-built for
+        a source/destination timetable lookup, so every returned record is
+        checked again against the selected station pair below.
+        """
+        response = requests.get(
+            'https://erail.in/rail/getTrains.aspx',
+            params={
+                'Station_From': src_code.upper(),
+                'Station_To': dst_code.upper(),
+                'DataSource': '0', 'Language': '0', 'Cache': 'true',
+            },
+            headers={'User-Agent': 'Yatra-Saarthi/2.0 timetable lookup'},
+            timeout=timeout,
+        )
+        if response.status_code != 200:
+            raise RuntimeError(f'Indian Railways timetable service returned HTTP {response.status_code}.')
+
         trains = []
-        for rec in raw_records[1:]:
-            f = rec.strip().split('~')
-            if len(f) < 12:
+        seen = set()
+        for record in response.text.split('^')[1:]:
+            fields = [part.strip() for part in record.split('~')]
+            if len(fields) < 14:
                 continue
-            dep     = f[10].strip()
-            arr     = f[11].strip()
-            dep_fmt = dep.replace('.', ':') if '.' in dep else dep
-            arr_fmt = arr.replace('.', ':') if '.' in arr else arr
+            number = fields[0] if len(fields) > 0 else ''
+            name = fields[1] if len(fields) > 1 else ''
+            # eRail places the chosen boarding and destination station at
+            # indices 6..9.  Ignore a record unless it is the exact pair.
+            record_from = (fields[7] if len(fields) > 7 else '').upper()
+            record_to = (fields[9] if len(fields) > 9 else '').upper()
+            # The Indian Railways feed can select an alternate station in the
+            # same city (for example KJM for Bengaluru).  Destination must be
+            # exact; the actual boarding station is returned and displayed.
+            if not number or not name or not record_from or record_to != dst_code.upper():
+                continue
+            if number in seen:
+                continue
+            seen.add(number)
+            dep = fields[10] if len(fields) > 10 else ''
+            arr = fields[11] if len(fields) > 11 else ''
+            duration = fields[12] if len(fields) > 12 else ''
+            run_bits = fields[13] if len(fields) > 13 else ''
+            class_bits = next((value for value in fields[14:] if len(value) == 15 and set(value) <= {'0', '1'}), '')
             trains.append({
-                'number':            f[0].strip(),
-                'name':              f[1].strip(),
-                'train_origin':      f[6].strip(),
-                'train_origin_code': f[7].strip(),
-                'from_station':      src_code,
-                'to_station':        dst_code,
-                'to_name':           f[8].strip(),
-                'dep_time':     dep_fmt,
-                'arr_time':     arr_fmt,
-                'duration':     _calc_duration(dep, arr),
-                'run_days':     _parse_run_days(f[13].strip() if len(f) > 13 else ''),
-                'classes':      _parse_classes(f[21].strip() if len(f) > 21 else ''),
-                'train_type':   f[32].strip() if len(f) > 32 else '',
-                'distance':     f[40].strip() if len(f) > 40 else '',
+                'number': number,
+                'name': name,
+                'train_origin': fields[2] if len(fields) > 2 else '',
+                'train_origin_code': fields[3] if len(fields) > 3 else '',
+                'from_station': record_from,
+                'to_station': record_to,
+                'to_name': fields[8] if len(fields) > 8 else record_to,
+                'dep_time': dep.replace('.', ':'),
+                'arr_time': arr.replace('.', ':'),
+                'duration': duration.replace('.', 'h ', 1) + ('m' if duration else ''),
+                'run_days': _parse_run_days(run_bits),
+                'classes': _parse_classes(class_bits),
+                'train_type': '',
+                'distance': None,
             })
         return trains
 
     try:
-        # erail.in date format: DDMMYYYY
+        # The browser date input submits YYYY-MM-DD; validate and preserve it.
         from datetime import datetime as _dt
         try:
             dt_obj = _dt.strptime(journey_date, '%Y-%m-%d')
-            erail_date = dt_obj.strftime('%d%m%Y')
-        except Exception:
-            erail_date = journey_date.replace('-', '')
+        except (TypeError, ValueError):
+            return jsonify({'status': 'invalid_date', 'message': 'Choose a valid travel date.', 'trains': []}), 400
+        erail_date = dt_obj.strftime('%Y-%m-%d')
 
         trains = _fetch_trains_erail(from_code, to_code, erail_date)
+        weekday = dt_obj.strftime('%a')
+        def runs_on_selected_day(train):
+            days = train.get('run_days')
+            if isinstance(days, str) and len(days) == 7 and set(days) <= {'0', '1'}:
+                days = [day for day, active in zip(('Mon','Tue','Wed','Thu','Fri','Sat','Sun'), days) if active == '1']
+                train['run_days'] = days
+            if not days:
+                return True
+            if isinstance(days, str):
+                days = [part.strip()[:3].title() for part in days.replace(';', ',').split(',')]
+            return any(str(day).lower()[:3] == weekday.lower() for day in days)
+        trains = [train for train in trains
+                  if train.get('to_station') == to_code.upper()
+                  and runs_on_selected_day(train)]
 
-        # Track the original station before any retry
+        # Keep the selected station pair intact.  We never substitute a
+        # neighbouring station: that could show a train unrelated to the
+        # passenger's requested journey.
         original_from_code = from_code
         original_from_name = from_info[0] if from_info else from_code
-        station_switched   = False   # True when we fell back to a different station
-
-        # ── Auto-retry: if 0 trains found from ANY station (direct or nearest),
-        #    try up to 5 nearby stations sorted by distance ──────────────────────
-        if not trains:
-            orig_coords = CITY_COORDS.get(origin_lower)
-            if orig_coords:
-                import math as _m
-                tried = {from_code}
-                candidates = []
-                for code, info in STATION_INFO.items():
-                    if code in tried or len(info) < 4:
-                        continue
-                    dlat = _m.radians(info[2] - orig_coords[0])
-                    dlon = _m.radians(info[3] - orig_coords[1])
-                    a = (_m.sin(dlat/2)**2 +
-                         _m.cos(_m.radians(orig_coords[0])) * _m.cos(_m.radians(info[2])) *
-                         _m.sin(dlon/2)**2)
-                    d = 6371 * 2 * _m.asin(_m.sqrt(a))
-                    if d <= 200:
-                        candidates.append((d, code, info))
-                candidates.sort(key=lambda x: x[0])
-
-                for alt_dist, alt_code, alt_info in candidates[:5]:
-                    try:
-                        alt_trains = _fetch_trains_erail(alt_code, to_code, erail_date, timeout=10)
-                    except Exception:
-                        alt_trains = []
-                    if alt_trains:
-                        trains           = alt_trains
-                        from_code        = alt_code
-                        from_info        = alt_info
-                        from_nearest_dist = round(alt_dist, 1)
-                        from_nearest_used = True
-                        station_switched  = True
-                        break
+        station_switched = False
 
         return jsonify({
             'status': 'ok',
@@ -7658,10 +8091,12 @@ def api_live_trains():
             'station_switched':    station_switched,
             'original_from_code':  original_from_code,
             'original_from_name':  original_from_name,
+            'source':              'Indian Railways timetable feed',
         })
 
     except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e), 'trains': []})
+        app.logger.warning('Train provider request failed: %s', e)
+        return jsonify({'status': 'api_error', 'message': str(e), 'trains': [], 'from_code': from_code, 'to_code': to_code})
 
 
 # ─────────────────────────────────────────────────────────────────────────────

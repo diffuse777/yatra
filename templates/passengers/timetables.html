@@ -262,39 +262,11 @@
         .skiptranslate { display:none !important; }
 </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/transit-grid.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/passenger-shell.css') }}?v=1">
 </head>
-<body>
-
-<!-- Ticker -->
-<div class="ticker-bar">
-    <span class="ticker-inner">
-        &nbsp;&nbsp;🚌 Bus &nbsp;|&nbsp; 🚂 Train (Live IRCTC) &nbsp;|&nbsp; ✈️ Flight (Live AviationStack) &nbsp;|&nbsp; 🚗 Car &nbsp;|&nbsp; 🏍️ Bike – All travel modes compared in one search &nbsp;|&nbsp;
-        Yatra Saarthi – India's Smart Travel Portal &nbsp;|&nbsp; Tamil Nadu · Karnataka · Andhra Pradesh covered &nbsp;&nbsp;
-    </span>
-</div>
-
-<!-- Navbar -->
-<nav class="main-nav">
-    <a class="nav-brand" href="{{ url_for('passengers_home') }}">
-        <div class="brand-logo"><i class="bi bi-compass-fill" style="color:#fff;"></i></div>
-        <div class="brand-text">
-            <span class="brand-title">Yatra Saarthi</span>
-            <span class="brand-sub">Smart Travel Portal</span>
-        </div>
-    </a>
-    <div class="nav-links">
-        <a href="{{ url_for('passengers_home') }}"><i class="bi bi-house-fill"></i> Home</a>
-        <a href="{{ url_for('passenger_timetables') }}" class="active"><i class="bi bi-map-fill"></i> Plan Trip</a>
-        <a href="{{ url_for('train_map') }}"><i class="bi bi-train-front-fill"></i> Train Map</a>
-        <a href="{{ url_for('tourism_page') }}"><i class="bi bi-camera-fill"></i> Tourism</a>
-        <a href="{{ url_for('travel_guide') }}"><i class="bi bi-journal-richtext"></i> Guide</a>
-        <div class="lang-btns">
-            <button id="lang-en" onclick="switchLang('en')" class="active">EN</button>
-            <button id="lang-ta" onclick="switchLang('ta')">தமிழ்</button>
-            <button id="lang-te" onclick="switchLang('te')">తెలుగు</button>
-        </div>
-    </div>
-</nav>
+<body class="ys-passenger">
+{% include '_passenger_header.html' %}
 <div id="google_translate_element"></div>
 
 <!-- Page header -->
@@ -305,7 +277,7 @@
             <span>›</span>
             <span>Plan Your Trip</span>
         </div>
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="page-header-row">
         <div>
                 <h2><i class="bi bi-signpost-split-fill me-2" style="color:var(--amber);"></i>All Travel Options</h2>
                 <p>Compare Bus · Train · Flight · Car · Bike for your journey from <strong style="color:rgba(255,255,255,0.8);">{{ origin or 'Origin' }}</strong> to <strong style="color:rgba(255,255,255,0.8);">{{ destination or 'Destination' }}</strong>{% if travel_date %} &nbsp;·&nbsp; <i class="bi bi-calendar3" style="color:var(--amber);"></i> <strong style="color:var(--amber);">{{ travel_date }}</strong>{% endif %}</p>
@@ -375,13 +347,67 @@
     margin-top: 4px;
     display: none;
 }
+
+/* The passenger shell is deliberately independent of the Bootstrap CDN.
+   These layouts remain intact if a visitor is offline or the CDN is slow. */
+.page-header .container,
+.search-panel .container,
+.trip-results-shell {
+    width: min(1280px, calc(100% - 48px));
+    margin-left: auto;
+    margin-right: auto;
+}
+.page-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.timetable-search-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+    gap: 1rem;
+    align-items: end;
+}
+.timetable-search-field,
+.timetable-search-actions { min-width: 0; }
+.timetable-search-field .form-control,
+.timetable-search-field input[type="date"] { width: 100%; min-height: 48px; }
+.timetable-search-actions {
+    display: flex;
+    align-items: end;
+    gap: 0.55rem;
+    min-height: 48px;
+    white-space: nowrap;
+}
+.timetable-search-actions .btn-search { min-height: 48px; }
+.trip-results-shell { padding-top: 0.25rem; padding-bottom: 2rem; }
+#sec-tourism-route .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+}
+#sec-tourism-route .row > [class*="col-"] { width: auto; max-width: none; padding: 0; }
+@media (max-width: 860px) {
+    .timetable-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .timetable-search-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+    .page-header .container,
+    .search-panel .container,
+    .trip-results-shell { width: min(100% - 28px, 1280px); }
+    .timetable-search-grid { grid-template-columns: 1fr; }
+    .timetable-search-actions { grid-column: auto; flex-wrap: wrap; }
+    .timetable-search-actions .btn-search { flex: 1 1 190px; }
+}
 </style>
 
 <div class="search-panel">
     <div class="container">
-        <form method="GET" id="searchForm" class="row g-3 align-items-end" novalidate>
+        <form method="GET" id="searchForm" class="timetable-search-grid" novalidate>
             <!-- From -->
-            <div class="col-md-3">
+            <div class="timetable-search-field">
                 <label><i class="bi bi-geo-alt-fill" style="color:var(--orange);"></i> From</label>
                 <div class="ac-wrap">
                     <input type="text" class="form-control" id="originInput" name="origin" value="{{ origin }}"
@@ -390,7 +416,7 @@
                 </div>
                 </div>
             <!-- To -->
-            <div class="col-md-3">
+            <div class="timetable-search-field">
                 <label><i class="bi bi-geo-alt" style="color:#2E7D32;"></i> To</label>
                 <div class="ac-wrap">
                     <input type="text" class="form-control" id="destinationInput" name="destination" value="{{ destination }}"
@@ -399,7 +425,7 @@
                 </div>
             </div>
             <!-- Date -->
-            <div class="col-md-3 date-field">
+            <div class="timetable-search-field date-field">
                 <label>
                     <i class="bi bi-calendar3" style="color:var(--amber);"></i>
                     Travel Date <span class="date-badge">Required</span>
@@ -411,7 +437,7 @@
                 <div id="dateHint">Please select a travel date to search.</div>
             </div>
             <!-- Button -->
-            <div class="col-md-3 d-flex gap-2 align-items-end">
+            <div class="timetable-search-actions">
                 <button type="submit" id="searchBtn" class="btn-search flex-grow-1">
                     <i class="bi bi-search me-1"></i> Find All Options
                     </button>
@@ -712,7 +738,7 @@
 })();
 </script>
 
-<div class="container flex-grow-1 pb-4">
+    <div class="container trip-results-shell flex-grow-1 pb-4">
 
     {% if origin and destination %}
 
@@ -2167,10 +2193,7 @@
 
 </div>
 
-<footer>
-    <span class="fb">Yatra Saarthi</span> &nbsp;·&nbsp;
-    Designed by <a href="#">Nextlinkers</a> &nbsp;·&nbsp; Design Build Operate &nbsp;·&nbsp; <a href="#">KARE University</a>
-</footer>
+{% include '_passenger_footer.html' %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <style>
@@ -2438,7 +2461,7 @@ function swapStationAndReload(stationCode, stationName, role){
     let url = `/api/live-trains?origin=${encodeURIComponent(fromCity)}&destination=${encodeURIComponent(toCity)}`;
     if(date) url += `&date=${date}`;
 
-    fetch(url)
+    fetch(url, {cache: 'no-store'})
     .then(r=>r.json())
     .then(data=>{
         if(btn){ btn.disabled=false; btn.innerHTML='✅ Live'; }
@@ -2513,7 +2536,7 @@ function renderTrainResults(data, resultDiv, origin, destination){
             <td><span class="op-train">${t.number}</span></td>
             <td><strong>${t.name}</strong>${originNote}${t.distance?`<br><small style="color:#aaa;">${t.distance} km</small>`:''}</td>
             <td>${ttype}</td>
-            <td><span class="t" style="background:#881600;">${t.dep_time||'--:--'}</span></td>
+            <td><span class="t" style="background:#881600;">${t.dep_time||'--:--'}</span>${t.from_station && t.from_station !== boardStn ? `<br><small style="color:#65758A;">from ${t.from_station}</small>` : ''}</td>
             <td><span class="t" style="background:#5D1010;">${t.arr_time||'--:--'}</span></td>
             <td style="white-space:nowrap;">${t.duration||'—'}</td>
             <td style="font-size:0.7rem;color:#333;">${classes}</td>
@@ -2602,15 +2625,13 @@ function loadLiveTrains(){
             if(btn) btn.innerHTML='⚡ Live IRCTC';
             resultDiv.innerHTML=`
             <div class="api-setup-box m-2" style="background:#FFF3E0;border-color:#FF8F00;">
-                <div class="fw-bold mb-2" style="color:#E65100;">🚂 IRCTC RapidAPI Key Required</div>
+                <div class="fw-bold mb-2" style="color:#E65100;">🚂 Train data key is not configured</div>
                 <p style="font-size:0.8rem;color:#555;margin-bottom:0.75rem;">
-                    Get a <strong>free</strong> IRCTC API key from RapidAPI (100 free calls/month):
+                    Configure the eRail train data API key in your local environment:
                 </p>
                 <ol style="font-size:0.78rem;color:#444;line-height:1.9;">
-                    <li>Visit <a href="https://rapidapi.com/IRCTCAPI/api/irctc1" target="_blank" style="color:#881600;font-weight:700;">rapidapi.com/IRCTCAPI/api/irctc1</a></li>
-                    <li>Click <strong>Subscribe to Test</strong> → choose the <strong>Basic (Free)</strong> plan</li>
-                    <li>Copy your <code>X-RapidAPI-Key</code> from the header section</li>
-                    <li>Set env variable: <code>IRCTC_RAPIDAPI_KEY=your_key</code> and restart app</li>
+                    <li>Set <code>ERAIL_API_KEY</code> (or legacy <code>IRCTC_RAPIDAPI_KEY</code>) in the app environment</li>
+                    <li>Restart Flask after changing the environment</li>
                 </ol>
                 <a href="https://www.irctc.co.in/nget/train-search" target="_blank" class="btn btn-danger btn-sm mt-2 text-white fw-bold">
                     🚂 Search on IRCTC.co.in →
@@ -2902,7 +2923,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
     }
 });
 </script>
+{% include "_global_translator.html" %}
 {% include "_passenger_assistant.html" %}
-<script src="{{ url_for('static', filename='js/passenger-assistant.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/passenger-assistant.js') }}?v=7"></script>
 </body>
 </html>

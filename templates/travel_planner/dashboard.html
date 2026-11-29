@@ -1,6 +1,6 @@
-{% extends "base.html" %}
+{% extends "passenger_base.html" %}
 
-{% block title %}Passenger Dashboard{% endblock %}
+{% block title %}Travel Plan{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -23,7 +23,7 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h1 class="mb-4"><i class="bi bi-speedometer2"></i> Passenger Dashboard</h1>
+    <h1 class="mb-4"><i class="bi bi-journal-check"></i> Travel Plan</h1>
 
     {% if passenger_phone %}
     <div class="alert alert-info">
@@ -101,6 +101,22 @@
             {% else %}
                 <p class="text-muted">No active travel plans. <a href="{{ url_for('travel_planner') }}">Plan a trip</a></p>
             {% endif %}
+        </div>
+    </div>
+
+    <!-- Travel Essentials -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-backpack2"></i> Travel Essentials</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-3">Use this checklist before starting your journey.</p>
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-3"><div class="border rounded p-3 h-100"><i class="bi bi-ticket-perforated text-primary fs-4"></i><strong class="d-block mt-2">Tickets &amp; ID</strong><small class="text-muted">Carry your ticket, booking reference and a valid identity document.</small></div></div>
+                <div class="col-md-6 col-lg-3"><div class="border rounded p-3 h-100"><i class="bi bi-bag-check text-success fs-4"></i><strong class="d-block mt-2">Baggage</strong><small class="text-muted">Label luggage and keep medicines and important items accessible.</small></div></div>
+                <div class="col-md-6 col-lg-3"><div class="border rounded p-3 h-100"><i class="bi bi-battery-charging text-warning fs-4"></i><strong class="d-block mt-2">Phone &amp; Power</strong><small class="text-muted">Charge your phone and carry the required charger or power bank.</small></div></div>
+                <div class="col-md-6 col-lg-3"><div class="border rounded p-3 h-100"><i class="bi bi-cloud-sun text-info fs-4"></i><strong class="d-block mt-2">Weather &amp; Timing</strong><small class="text-muted">Check weather, departure time and the boarding point before leaving.</small></div></div>
+            </div>
         </div>
     </div>
 

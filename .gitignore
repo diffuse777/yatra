@@ -16,6 +16,9 @@ venv/
 .venv/
 env/
 node_modules/
+work/
+*.log
+.vercel/
 ml_results/lstm/*.keras
 ml_results/lstm/*.pt
 ml_results/lstm/*.joblib

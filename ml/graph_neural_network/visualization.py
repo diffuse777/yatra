@@ -9,13 +9,21 @@ def chart_data(labels, probabilities):
     return {'roc_curve': [{'false_positive_rate':round(float(x),8),'true_positive_rate':round(float(y),8)} for x,y in zip(fpr,tpr)], 'precision_recall_curve': [{'recall':round(float(x),8),'precision':round(float(y),8)} for x,y in zip(recall,precision)]}
 
 def save_pngs(directory, history, labels, probabilities, graph_info, projection, metrics):
-    """PNG exports use only persisted training/evaluation arrays from this run."""
+    """PNG exports use only persisted training/evaluation arrays from this run.
+
+    Charts are a convenience artifact, not a training requirement.  A missing
+    local plotting stack must never invalidate an otherwise successful model
+    run or prevent its metrics/results from being persisted.
+    """
     cache = Path(directory) / '.matplotlib-cache'; cache.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault('MPLCONFIGDIR', str(cache))
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    import networkx as nx
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        import networkx as nx
+    except ImportError:
+        return []
     directory = Path(directory); output = directory / 'visualizations'; output.mkdir(parents=True, exist_ok=True)
     def save(name): plt.tight_layout(); plt.savefig(output / name, dpi=150); plt.close()
     plt.figure(figsize=(7,4)); plt.plot([x['epoch'] for x in history],[x['train_loss'] for x in history],label='Training'); plt.plot([x['epoch'] for x in history],[x['validation_loss'] for x in history],label='Validation'); plt.xlabel('Epoch'); plt.ylabel('BCE loss'); plt.legend(); plt.title('GNN training and validation loss'); save('training_validation_loss.png')

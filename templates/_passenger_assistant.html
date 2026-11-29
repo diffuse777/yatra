@@ -1,28 +1,33 @@
-<section class="ys-assistant" aria-label="Yatra Saarthi passenger assistance">
-    <button class="ys-assistant-toggle" type="button" data-ys-assistant-toggle aria-expanded="false" aria-controls="ys-assistant-panel" aria-label="Open Saarthi AI travel assistant">
-        <span class="ys-assistant-bus" aria-hidden="true"><i class="bi bi-bus-front-fill"></i><span class="ys-assistant-wheel ys-assistant-wheel-left"></span><span class="ys-assistant-wheel ys-assistant-wheel-right"></span></span>
-        <span class="ys-assistant-toggle-label"><strong>SAARTHI AI</strong><small>Travel assistant</small></span>
-    </button>
-    <div id="ys-assistant-panel" class="ys-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="ys-assistant-title" hidden>
-        <header class="ys-assistant-header">
-            <div><p class="ys-assistant-kicker">SAARTHI AI</p><h2 id="ys-assistant-title">Travel support, based on current data</h2></div>
-            <button class="ys-assistant-close" type="button" data-ys-assistant-close aria-label="Close assistant"><i class="bi bi-x-lg"></i></button>
-        </header>
-        <div class="ys-assistant-body" data-ys-assistant-log aria-live="polite">
-            <div class="ys-assistant-message ys-assistant-bot">Ask about a bus route, displayed fare, seat availability, or how to use the planner.</div>
-        </div>
-        <div class="ys-assistant-prompts" aria-label="Suggested questions">
-            <button type="button" data-ys-assistant-prompt="Bus timings from Madurai to Chennai">Madurai to Chennai buses</button>
-            <button type="button" data-ys-assistant-prompt="Fare from Krishnankovil to Madurai">Check a fare</button>
-            <button type="button" data-ys-assistant-prompt="Weather in Bengaluru">Check weather</button>
-            <button type="button" data-ys-assistant-prompt="Famous places in Srivilliputhur">Explore a destination</button>
-            <button type="button" data-ys-assistant-prompt="How do I use the travel planner?">How to plan a trip</button>
-        </div>
-        <form class="ys-assistant-form" data-ys-assistant-form>
-            <label class="visually-hidden" for="ys-assistant-input">Ask Saarthi AI</label>
-            <input id="ys-assistant-input" name="message" maxlength="500" autocomplete="off" placeholder="Ask a travel question…" required>
-            <button type="submit" class="btn btn-primary" aria-label="Send question"><i class="bi bi-arrow-up"></i></button>
-        </form>
-        <p class="ys-assistant-disclaimer">Uses current Yatra Saarthi records. It does not process ticket bookings, payments, cancellations, or refunds.</p>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/saarthi-ai.css') }}?v=5">
+<section class="ys-assistant" aria-label="SAARTHI AI travel assistance">
+  <button class="ys-assistant-toggle" type="button" data-ys-assistant-toggle aria-expanded="false" aria-controls="ys-assistant-panel" aria-label="Open SAARTHI AI">
+    <picture class="ys-saarthi-launcher-motion" aria-hidden="true">
+      <source srcset="{{ url_for('static', filename='images/saarthi-bot-animated.webp') }}" type="image/webp">
+      <img src="{{ url_for('static', filename='images/saarthi-bot-animated.gif') }}" alt="" width="370" height="500">
+    </picture>
+    <img class="ys-saarthi-launcher-still" src="{{ url_for('static', filename='images/saarthi-bot-static.png') }}" alt="" width="370" height="500" aria-hidden="true">
+  </button>
+  <div id="ys-assistant-panel" class="ys-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="ys-assistant-title" hidden>
+    <header class="ys-assistant-header">
+      <span class="ys-saarthi-avatar ys-saarthi-avatar-small" aria-hidden="true"><img src="{{ url_for('static', filename='images/saarthi-bot-static.png') }}" alt="" width="44" height="44"></span>
+      <div class="ys-assistant-heading"><p class="ys-assistant-kicker">SAARTHI AI</p><h2 id="ys-assistant-title">Your Intelligent Travel Companion</h2></div>
+      <div class="ys-assistant-header-actions">
+        <button type="button" data-ys-assistant-clear aria-label="Clear conversation" title="Clear conversation"><i class="bi bi-trash3"></i></button>
+        <button type="button" data-ys-assistant-close aria-label="Close assistant" title="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </header>
+    <div class="ys-assistant-body" data-ys-assistant-log aria-live="polite" aria-relevant="additions"></div>
+    <div class="ys-assistant-prompts" aria-label="SAARTHI AI quick actions">
+      <button type="button" data-ys-assistant-prompt="Compare bus, train and flight options from Chennai to Bengaluru."><i class="bi bi-arrow-left-right"></i><span>Compare Transport</span></button>
+      <button type="button" data-ys-assistant-prompt="Which available services are expected to be less crowded?"><i class="bi bi-people"></i><span>Crowd Assistance</span></button>
+      <button type="button" data-ys-assistant-prompt="Compare alternative routes from Chennai to Coimbatore based on time and cost."><i class="bi bi-signpost-split"></i><span>Compare Routes</span></button>
+      <button type="button" data-ys-assistant-prompt="Suggest tourist attractions in Madurai."><i class="bi bi-geo-alt"></i><span>Explore Destinations</span></button>
     </div>
+    <form class="ys-assistant-form" data-ys-assistant-form novalidate>
+      <label class="visually-hidden" for="ys-assistant-input">Ask SAARTHI AI</label>
+      <input id="ys-assistant-input" name="message" maxlength="500" autocomplete="off" placeholder="Ask about transport, routes, crowds or destinations…" aria-describedby="ys-assistant-hint">
+      <button type="submit" aria-label="Send question"><i class="bi bi-arrow-up"></i></button>
+    </form>
+    <p id="ys-assistant-hint" class="ys-assistant-disclaimer">Uses verified Yatra Saarthi records. No trip tracking, payments, bookings or fabricated live availability.</p>
+  </div>
 </section>

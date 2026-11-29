@@ -1,0 +1,5 @@
+{
+  "dbscan_epsilon_km": 5.0,
+  "dbscan_min_samples": 2,
+  "coverage_radius_km": 2.0
+}

@@ -72,8 +72,11 @@
         footer { background: rgba(0,0,0,0.3); }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/transit-grid.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/passenger-shell.css') }}?v=1">
 </head>
-<body>
+<body class="ys-passenger">
+{% include '_passenger_header.html' %}
 {% macro tourism_spot_kind(t) -%}
 {%- set s = (t or '')|lower -%}
 {%- if 'religious' in s or 'temple' in s or 'mosque' in s or 'church' in s or 'shrine' in s or 'divya' in s %}religious
@@ -114,7 +117,6 @@
         <a href="{{ url_for('weather_page') }}"><i class="bi bi-cloud-sun-fill"></i> Weather</a>
         <a href="{{ url_for('train_map') }}"><i class="bi bi-train-front-fill"></i> Train Map</a>
         <a href="{{ url_for('tourism_page') }}" class="ys-active"><i class="bi bi-camera-fill"></i> Tourism</a>
-        <a href="{{ url_for('travel_guide') }}"><i class="bi bi-journal-richtext"></i> Guide</a>
         <div class="ys-langs">
             <button id="lang-en" onclick="switchLang('en')" class="active">EN</button>
             <button id="lang-ta" onclick="switchLang('ta')">தமிழ்</button>
@@ -279,11 +281,7 @@
     {% endif %}
 </div>
 
-<footer class="py-3 mt-5">
-    <div class="container text-center text-white-50 small">
-        Designed and developed by Nextlinkers | Design Build Operate | KARE
-    </div>
-</footer>
+{% include '_passenger_footer.html' %}
 
 <!-- Floating Translate Button -->
 <div id="translate-fab">
@@ -366,7 +364,8 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
     });
 });
 </script>
+{% include "_global_translator.html" %}
 {% include "_passenger_assistant.html" %}
-<script src="{{ url_for('static', filename='js/passenger-assistant.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/passenger-assistant.js') }}?v=7"></script>
 </body>
 </html>

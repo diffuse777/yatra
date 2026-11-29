@@ -1,0 +1,117 @@
+/* Transit Grid — passenger design foundation */
+:root {
+  --tg-navy: #10243A;
+  --tg-blue: #1769AA;
+  --tg-blue-strong: #105789;
+  --tg-orange: #F28C28;
+  --tg-bg: #F5F7FA;
+  --tg-surface: #FFFFFF;
+  --tg-text: #172638;
+  --tg-muted: #65758A;
+  --tg-border: #DEE5EC;
+  --tg-success: #16866A;
+  --tg-warning: #D98A16;
+  --tg-danger: #C94C4C;
+  --tg-radius-sm: 6px;
+  --tg-radius-md: 10px;
+  --tg-radius-lg: 14px;
+  --tg-shadow: 0 8px 24px rgba(16, 36, 58, .08);
+  --tg-font: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body.ys-passenger { min-height: 100vh; background: var(--tg-bg); color: var(--tg-text); font-family: var(--tg-font); }
+.ys-passenger * { font-family: inherit; }
+.ys-passenger a { color: var(--tg-blue); }
+.ys-passenger .btn { min-height: 42px; border-radius: var(--tg-radius-sm); font-weight: 700; }
+.ys-passenger .btn-primary { background: var(--tg-blue); border-color: var(--tg-blue); }
+.ys-passenger .btn-primary:hover, .ys-passenger .btn-primary:focus { background: var(--tg-blue-strong); border-color: var(--tg-blue-strong); }
+.ys-passenger .form-control, .ys-passenger .form-select { min-height: 44px; border-color: #C9D4E0; border-radius: var(--tg-radius-sm); color: var(--tg-text); }
+.ys-passenger .form-control:focus, .ys-passenger .form-select:focus { border-color: var(--tg-blue); box-shadow: 0 0 0 3px rgba(23,105,170,.16); }
+.ys-passenger .card { border: 1px solid var(--tg-border); border-radius: var(--tg-radius-md); box-shadow: none; }
+.ys-passenger .card-header { padding: 1rem 1.15rem; background: #F9FBFD; border-bottom: 1px solid var(--tg-border); font-weight: 700; }
+.ys-passenger .table { --bs-table-bg: transparent; --bs-table-color: var(--tg-text); }
+.ys-passenger .table thead th { color: var(--tg-muted); background: #F4F7FA; border-bottom: 1px solid var(--tg-border); font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; }
+.ys-passenger .table td, .ys-passenger .table th { padding: .85rem .9rem; vertical-align: middle; }
+.ys-passenger .table-responsive { border: 1px solid var(--tg-border); border-radius: var(--tg-radius-md); }
+.ys-passenger .alert { border-radius: var(--tg-radius-sm); border-width: 1px; }
+.ys-passenger .badge { border-radius: 999px; font-weight: 700; }
+
+.transit-header { position: sticky; top: 0; z-index: 1030; background: var(--tg-surface); border-bottom: 1px solid var(--tg-border); }
+.transit-header .navbar { min-height: 68px; }
+.transit-brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--tg-navy)!important; font-weight: 800; font-size: 1rem; letter-spacing: -.02em; text-decoration: none; }
+.transit-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--tg-navy); color: #fff; font-size: 1rem; }
+.transit-header .nav-link { color: var(--tg-muted)!important; font-size: .9rem; font-weight: 700; padding: .8rem .7rem!important; }
+.transit-header .nav-link:hover, .transit-header .nav-link.active { color: var(--tg-blue)!important; }
+.transit-header .nav-link.active { box-shadow: inset 0 -2px var(--tg-orange); }
+.passenger-nav-actions { display:flex; align-items:center; gap:.4rem; }
+.passenger-nav-actions a, .passenger-nav-actions button { display:inline-flex; align-items:center; gap:.38rem; min-height:36px; padding:.45rem .65rem; border:1px solid var(--tg-border); border-radius:var(--tg-radius-sm); background:#fff; color:var(--tg-navy); font-size:.78rem; font-weight:750; line-height:1; text-decoration:none; }
+.passenger-nav-actions .nav-ai-trigger { background:var(--tg-navy); border-color:var(--tg-navy); color:#fff; }
+.passenger-nav-actions a:hover, .passenger-nav-actions button:hover { border-color:var(--tg-blue); color:var(--tg-blue); }
+.passenger-nav-actions .nav-ai-trigger:hover { background:var(--tg-blue); color:#fff; }
+.passenger-main { min-height: calc(100vh - 126px); padding: 2rem 0 3rem; }
+.passenger-page-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin: 0 0 1.5rem; }
+.passenger-page-heading h1 { margin: 0; color: var(--tg-navy); font-size: clamp(1.65rem, 3vw, 2.35rem); font-weight: 800; letter-spacing: -.035em; }
+.passenger-page-heading p { margin: .35rem 0 0; color: var(--tg-muted); }
+.passenger-shell-card, .form-card { background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: var(--tg-radius-md); box-shadow: var(--tg-shadow); padding: clamp(1rem, 3vw, 1.75rem); }
+.ys-passenger .travel-planner-card { margin: 0 0 1.5rem; padding: 2rem!important; background: linear-gradient(125deg, var(--tg-navy), #173B5C)!important; border-radius: var(--tg-radius-md)!important; box-shadow: none!important; }
+.ys-passenger .travel-planner-card h1 { color: #fff!important; font-size: clamp(2rem, 3.5vw, 3rem)!important; font-weight: 800; letter-spacing: -.04em; }
+.ys-passenger .travel-planner-card .lead { max-width: 54ch; color: #D6E4F0!important; }
+.ys-passenger .form-card { background: var(--tg-surface)!important; border-radius: var(--tg-radius-md)!important; box-shadow: var(--tg-shadow)!important; }
+.ys-passenger .planner-capability-icon { border-radius: var(--tg-radius-sm)!important; background: #EAF3FB!important; }
+.ys-passenger .option-card, .ys-passenger .plan-card { border-left: 3px solid var(--tg-blue); border-radius: var(--tg-radius-sm); transition: border-color .18s ease, box-shadow .18s ease; }
+.ys-passenger .option-card:hover, .ys-passenger .plan-card:hover { transform: none!important; border-left-color: var(--tg-orange); box-shadow: var(--tg-shadow); }
+.ys-passenger .multi-modal-card { background: var(--tg-navy)!important; border-radius: var(--tg-radius-md); }
+.transit-footer { padding: 1.2rem 0; background: var(--tg-navy); color: #C7D5E3; font-size: .85rem; }
+.transit-footer strong { color: #fff; }
+.transit-footer a { color: #D9E9F7; text-decoration: none; }
+.transit-footer a:hover { color: #fff; text-decoration: underline; }
+.ys-passenger .empty-state, .ys-passenger .empty-results { padding: 2rem; border: 1px dashed #BFCEDA; border-radius: var(--tg-radius-md); color: var(--tg-muted); background: #FAFCFE; text-align: center; }
+.ys-passenger :focus-visible { outline: 3px solid rgba(23,105,170,.42); outline-offset: 2px; }
+
+@media (max-width: 991.98px) {
+  .transit-header .navbar-collapse { padding: .75rem 0 1rem; }
+  .transit-header .nav-link { padding: .65rem 0!important; }
+  .transit-header .nav-link.active { box-shadow: inset 3px 0 var(--tg-orange); padding-left: .7rem!important; }
+  .passenger-nav-actions { padding-top:.75rem; }
+  .passenger-main { padding-top: 1.25rem; }
+}
+@media (max-width: 575.98px) {
+  .transit-header .navbar { min-height: 60px; }
+  .passenger-main { padding: 1rem 0 2rem; }
+  .passenger-page-heading { align-items: start; flex-direction: column; }
+  .ys-passenger .travel-planner-card, .ys-passenger .form-card { padding: 1.1rem!important; }
+  .ys-passenger .table-responsive { border-left: 0; border-right: 0; border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ys-passenger *, .ys-passenger *::before, .ys-passenger *::after { transition-duration: .01ms!important; animation-duration: .01ms!important; } }
+
+/* Compatibility layer for older standalone passenger pages. It intentionally
+   keeps their working markup and API wiring while bringing them into Transit Grid. */
+body.ys-passenger { background: var(--tg-bg)!important; color: var(--tg-text)!important; }
+.ys-passenger, .ys-passenger * { font-family: var(--tg-font)!important; }
+.ys-passenger .main-nav, .ys-passenger .ys-nav, .ys-passenger .navbar.navbar-dark {
+  background: var(--tg-surface)!important; backdrop-filter: none!important; border-bottom: 1px solid var(--tg-border)!important;
+  box-shadow: none!important;
+}
+.ys-passenger .main-nav, .ys-passenger .ys-nav { min-height: 68px; height: auto!important; }
+.ys-passenger .main-nav .brand-title, .ys-passenger .ys-bt .t1, .ys-passenger .navbar .navbar-brand { color: var(--tg-navy)!important; }
+.ys-passenger .main-nav .brand-sub, .ys-passenger .ys-bt .t2 { color: var(--tg-blue)!important; }
+.ys-passenger .main-nav .brand-logo, .ys-passenger .ys-logo { background: var(--tg-navy)!important; box-shadow: none!important; border-radius: 7px!important; }
+.ys-passenger .main-nav .nav-links a, .ys-passenger .ys-links a, .ys-passenger .navbar.navbar-dark .nav-link { color: var(--tg-muted)!important; }
+.ys-passenger .main-nav .nav-links a:hover, .ys-passenger .main-nav .nav-links a.active, .ys-passenger .ys-links a:hover, .ys-passenger .ys-links a.ys-active, .ys-passenger .navbar.navbar-dark .nav-link:hover { color: var(--tg-blue)!important; background: #EEF5FB!important; box-shadow: none!important; }
+.ys-passenger .ys-langs { border-color: var(--tg-border)!important; }
+.ys-passenger .ys-langs button { color: var(--tg-muted)!important; background: #fff!important; border-color: var(--tg-border)!important; }
+.ys-passenger .ys-langs button.active { color: #fff!important; background: var(--tg-blue)!important; border-color: var(--tg-blue)!important; }
+.ys-passenger .glass-card { background: var(--tg-surface)!important; color: var(--tg-text)!important; border: 1px solid var(--tg-border)!important; box-shadow: var(--tg-shadow)!important; backdrop-filter: none!important; border-radius: var(--tg-radius-md)!important; }
+.ys-passenger .glass-card * { color: inherit; }
+.ys-passenger .glass-card .text-white, .ys-passenger .glass-card h1, .ys-passenger .glass-card h2, .ys-passenger .glass-card h3, .ys-passenger .glass-card h4, .ys-passenger .glass-card h5 { color: var(--tg-navy)!important; }
+.ys-passenger #map { border-color: var(--tg-border)!important; border-radius: var(--tg-radius-md)!important; }
+.ys-passenger footer { background: var(--tg-navy)!important; color: #C7D5E3!important; }
+.ys-passenger footer a { color: #D9E9F7!important; }
+.ys-auth-page { background: #EDF3F8!important; }
+
+/* Standalone passenger templates now use the same shared header as the
+   planner and guide; their legacy navigation is retained in source only so
+   its existing page scripts are not disturbed. */
+.ys-passenger .transit-header ~ .main-nav,
+.ys-passenger .transit-header ~ .ys-nav,
+.ys-passenger .transit-header ~ .navbar.navbar-dark { display:none!important; }

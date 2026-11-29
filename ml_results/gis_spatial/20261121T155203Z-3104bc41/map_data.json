@@ -1,0 +1,99 @@
+{
+  "crs": "EPSG:4326",
+  "stops": [
+    {
+      "id": "stop:1",
+      "kind": "bus_stop",
+      "name": "Srivilliputhur",
+      "latitude": 9.5121,
+      "longitude": 77.6336,
+      "details": {
+        "location": "Srivilliputhur",
+        "impact_zone": null,
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    },
+    {
+      "id": "stop:2",
+      "kind": "bus_stop",
+      "name": "Krishnankovil",
+      "latitude": 9.572774,
+      "longitude": 77.678473,
+      "details": {
+        "location": "Krishnankovil",
+        "impact_zone": "university",
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    },
+    {
+      "id": "stop:3",
+      "kind": "bus_stop",
+      "name": "Alagapuri",
+      "latitude": 9.6845,
+      "longitude": 77.8567,
+      "details": {
+        "location": "Alagapuri",
+        "impact_zone": null,
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    },
+    {
+      "id": "stop:4",
+      "kind": "bus_stop",
+      "name": "T. Kalupatti",
+      "latitude": 9.7123,
+      "longitude": 77.9123,
+      "details": {
+        "location": "T. Kalupatti",
+        "impact_zone": null,
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    },
+    {
+      "id": "stop:5",
+      "kind": "bus_stop",
+      "name": "Tirumangalam",
+      "latitude": 9.8234,
+      "longitude": 78.0456,
+      "details": {
+        "location": "Tirumangalam",
+        "impact_zone": null,
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    },
+    {
+      "id": "stop:6",
+      "kind": "bus_stop",
+      "name": "Madurai Ring Road",
+      "latitude": 9.9123,
+      "longitude": 78.1234,
+      "details": {
+        "location": "Madurai",
+        "impact_zone": null,
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    },
+    {
+      "id": "stop:7",
+      "kind": "bus_stop",
+      "name": "Madurai Mattuthavani",
+      "latitude": 9.9256,
+      "longitude": 78.1345,
+      "details": {
+        "location": "Madurai",
+        "impact_zone": "train_station",
+        "major_stop": false
+      },
+      "crs": "EPSG:4326"
+    }
+  ],
+  "gps_observations": [],
+  "routes": [],
+  "note": "Only persisted valid WGS84 coordinates are included. No coordinates are inferred from service names."
+}

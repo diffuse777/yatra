@@ -4,3 +4,7 @@
 -r requirements.txt
 torch>=2.2.0
 xgboost>=2.0.0
+# Optional GNN result-chart exports. GNN training still saves its model and
+# metrics if these local visualization packages are not installed.
+matplotlib>=3.8,<4
+networkx>=3.2,<4

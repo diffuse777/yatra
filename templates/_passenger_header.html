@@ -1,0 +1,12 @@
+<header class="ys-global-header">
+  <a href="{{ url_for('passengers_home') }}" class="ys-global-brand" aria-label="Yatra Saarthi 2.0 home">
+    <img src="{{ url_for('static', filename='images/yatra-saarthi-2-logo.png') }}" alt="Yatra Saarthi 2.0">
+  </a>
+  <nav class="ys-global-nav" aria-label="Passenger navigation">
+    <a class="{% if request.endpoint == 'passengers_home' %}active{% endif %}" href="{{ url_for('passengers_home') }}">Home</a>
+    <a class="{% if request.endpoint == 'travel_planner' %}active{% endif %}" href="{{ url_for('travel_planner') }}">Plan Journey</a>
+    <a class="{% if request.endpoint == 'passenger_timetables' %}active{% endif %}" href="{{ url_for('passenger_timetables') }}">Timetables</a>
+    <a class="{% if request.endpoint == 'train_map' %}active{% endif %}" href="{{ url_for('train_map') }}">Train Maps</a>
+    <a class="{% if request.endpoint == 'tourism_page' %}active{% endif %}" href="{{ url_for('tourism_page') }}">Tourist Places</a>
+  </nav>
+</header>

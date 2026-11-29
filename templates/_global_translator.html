@@ -1,0 +1,24 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/global-translator.css') }}?v=4">
+<div class="ys-translator" data-ys-translator>
+  <button class="ys-translator-toggle" type="button" aria-expanded="false" aria-controls="ys-translator-panel" aria-label="Translate website">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.92 6h-3.09a15.7 15.7 0 0 0-1.31-3.02A8.05 8.05 0 0 1 18.92 8ZM12 4c.83 1.2 1.5 2.54 1.91 4h-3.82A13.6 13.6 0 0 1 12 4ZM4.26 14a8.2 8.2 0 0 1 0-4h3.39a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h3.09c.3 1.08.75 2.1 1.31 3.02A8.05 8.05 0 0 1 5.08 16Zm3.09-8H5.08a8.05 8.05 0 0 1 4.4-3.02A15.7 15.7 0 0 0 8.17 8ZM12 20a13.6 13.6 0 0 1-1.91-4h3.82A13.6 13.6 0 0 1 12 20Zm2.35-6h-4.7a14.3 14.3 0 0 1 0-4h4.7a14.3 14.3 0 0 1 0 4Zm.17 5.02c.56-.92 1.01-1.94 1.31-3.02h3.09a8.05 8.05 0 0 1-4.4 3.02ZM16.35 14a16.5 16.5 0 0 0 0-4h3.39a8.2 8.2 0 0 1 0 4h-3.39Z"/></svg>
+    <span>Translate</span>
+  </button>
+  <section id="ys-translator-panel" class="ys-translator-panel" role="dialog" aria-label="Website language translator" hidden>
+    <div class="ys-translator-heading">
+      <div><strong>Translate website</strong><small>Choose any available language</small></div>
+      <button type="button" data-ys-translator-close aria-label="Close translator">&times;</button>
+    </div>
+    <div class="ys-language-picker" data-ys-language-picker hidden>
+      <label for="ys-language-search">Search language</label>
+      <input id="ys-language-search" type="search" autocomplete="off" placeholder="Type a language name…" data-ys-language-search>
+      <div class="ys-language-list" role="listbox" aria-label="Available languages" data-ys-language-list></div>
+      <p class="ys-language-empty" data-ys-language-empty hidden>No matching languages found.</p>
+    </div>
+    <div id="google_translate_element" class="ys-translate-provider" aria-hidden="true"></div>
+    <p class="ys-translator-status" data-ys-translator-status>Language choices load when this panel opens.</p>
+    <button class="ys-translator-original" type="button" data-ys-translator-original>Show original English</button>
+    <p class="ys-translator-note">Translation is provided by Google Translate. Transport names, schedules and numeric values remain sourced from Yatra Saarthi.</p>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/global-translator.js') }}?v=4"></script>
