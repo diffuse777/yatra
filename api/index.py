@@ -5,7 +5,9 @@ Auto-seeds bus data from CSV files on every cold start.
 import sys
 import os
 import csv
+import hmac
 from datetime import datetime
+from flask import jsonify, request
 
 os.environ['VERCEL'] = '1'
 
@@ -128,4 +130,30 @@ def initialize_database():
 
 with app.app_context():
     initialize_database()
+
+
+@app.route('/api/internal/bootstrap-catalog', methods=['POST'])
+def bootstrap_catalog():
+    """Run the idempotent production catalogue bootstrap on demand.
+
+    Serverless cold starts are not a safe deployment hook.  This endpoint is
+    intentionally protected by a deployment-only secret and does not expose
+    any catalogue-writing capability to ordinary visitors.
+    """
+    expected_token = os.environ.get('CATALOG_BOOTSTRAP_TOKEN', '')
+    supplied_token = request.headers.get('X-Yatra-Bootstrap', '')
+    if not expected_token or not hmac.compare_digest(supplied_token, expected_token):
+        return jsonify({'error': 'Unauthorized'}), 403
+
+    try:
+        with app.app_context():
+            initialize_database()
+            return jsonify({
+                'ok': True,
+                'government_services': LocalBus.query.count(),
+                'private_services': PrivateOperator.query.count(),
+            })
+    except Exception:
+        app.logger.exception('Production catalogue bootstrap failed')
+        return jsonify({'error': 'Catalogue bootstrap failed'}), 500
 
