@@ -3,13 +3,7 @@
   "version": 2,
   "functions": {
     "api/index.py": {
-        "includeFiles": [
-          "data/govt_buses.csv",
-          "data/private_buses.csv",
-          "ml_results/**/*.json",
-          "ml_results/**/*.csv",
-          "ml_results/**/*.npy"
-        ],
+        "includeFiles": "data/**",
       "excludeFiles": "{.venv/**,venv/**,env/**,instance/**,work/**,firmware/**,**/*.pt,**/*.pth,**/*.keras,**/*.joblib}"
     }
   },
