@@ -9220,9 +9220,17 @@ def page_not_found(e):
 @app.errorhandler(500)
 def internal_error(e):
     return render_template('500.html'), 500
+
+# Vercel's Flask detector loads this module directly.  Import the deployment
+# bootstrap only in that environment so its idempotent schema/catalogue setup
+# and protected operational route are registered on the actual served app.
+if os.environ.get('VERCEL'):
+    import api.index  # noqa: F401
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
     import os as _os
     port = int(_os.environ.get('PORT', 5000))
     app.run(debug=False, host='0.0.0.0', port=port)
+
