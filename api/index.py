@@ -141,7 +141,10 @@ def bootstrap_catalog():
     any catalogue-writing capability to ordinary visitors.
     """
     expected_token = os.environ.get('CATALOG_BOOTSTRAP_TOKEN', '')
-    supplied_token = request.headers.get('X-Yatra-Bootstrap', '')
+    # Header is the normal programmatic path; form input permits the
+    # operations console to invoke the same protected action without exposing
+    # a GET endpoint or a token in a URL.
+    supplied_token = request.headers.get('X-Yatra-Bootstrap', '') or request.form.get('token', '')
     if not expected_token or not hmac.compare_digest(supplied_token, expected_token):
         return jsonify({'error': 'Unauthorized'}), 403
 
