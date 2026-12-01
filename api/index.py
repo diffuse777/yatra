@@ -26,12 +26,17 @@ def _t(s):
 
 
 def seed_buses():
-    """Load govt + private bus data from CSV files into the DB."""
+    """Load the committed transport catalogue into an empty production DB.
+
+    This is deliberately idempotent: serverless functions may cold-start more
+    than once, and a partial import must be able to resume on the next start.
+    """
     data_dir = os.path.join(parent_dir, 'data')
+    seeded = {'government': 0, 'private': 0}
 
     # ── Government buses ─────────────────────────────────────────────────────
     govt_csv = os.path.join(data_dir, 'govt_buses.csv')
-    if os.path.exists(govt_csv):
+    if LocalBus.query.count() == 0 and os.path.exists(govt_csv):
         with open(govt_csv, newline='', encoding='utf-8') as f:
             for row in csv.DictReader(f):
                 try:
@@ -53,14 +58,17 @@ def seed_buses():
                         is_active        = True,
                     )
                     db.session.add(b)
+                    seeded['government'] += 1
                 except Exception as e:
                     print(f"Skipping govt row: {e}")
         db.session.commit()
-        print("Govt buses seeded.")
+        print(f"Govt buses seeded: {seeded['government']}.")
+    elif LocalBus.query.count() == 0:
+        raise RuntimeError(f"Production catalogue file is missing: {govt_csv}")
 
     # ── Private buses ─────────────────────────────────────────────────────────
     pvt_csv = os.path.join(data_dir, 'private_buses.csv')
-    if os.path.exists(pvt_csv):
+    if PrivateOperator.query.count() == 0 and os.path.exists(pvt_csv):
         with open(pvt_csv, newline='', encoding='utf-8') as f:
             for row in csv.DictReader(f):
                 try:
@@ -85,23 +93,30 @@ def seed_buses():
                         is_active        = True,
                     )
                     db.session.add(b)
+                    seeded['private'] += 1
                 except Exception as e:
                     print(f"Skipping pvt row: {e}")
         db.session.commit()
-        print("Private buses seeded.")
+        print(f"Private buses seeded: {seeded['private']}.")
+    elif PrivateOperator.query.count() == 0:
+        raise RuntimeError(f"Production catalogue file is missing: {pvt_csv}")
+
+    return seeded
 
 
 def initialize_database():
     try:
         db.create_all()
-        create_admin_user()
-
-        # Seed buses only if tables are empty (avoids duplicate seeding)
-        if LocalBus.query.count() == 0 and PrivateOperator.query.count() == 0:
-            seed_buses()
-            print("Bus data seeded successfully.")
+        # Import a missing catalogue independently.  The earlier all-or-
+        # nothing check left an empty private or local table permanently empty
+        # after a partial cold-start import.
+        if LocalBus.query.count() == 0 or PrivateOperator.query.count() == 0:
+            seeded = seed_buses()
+            print(f"Bus catalogue import complete: {seeded['government']} government, {seeded['private']} private.")
         else:
-            print(f"Bus data already present: {LocalBus.query.count()} govt, {PrivateOperator.query.count()} private.")
+            print(f"Bus catalogue already present: {LocalBus.query.count()} government, {PrivateOperator.query.count()} private.")
+
+        create_admin_user()
 
         return True
     except Exception as e:
@@ -113,3 +128,4 @@ def initialize_database():
 
 with app.app_context():
     initialize_database()
+
