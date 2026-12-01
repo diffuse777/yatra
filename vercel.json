@@ -3,11 +3,19 @@
   "version": 2,
   "functions": {
     "api/index.py": {
-        "includeFiles": "data/**",
+      "includeFiles": "data/**",
+      "excludeFiles": "{.venv/**,venv/**,env/**,instance/**,work/**,firmware/**,**/*.pt,**/*.pth,**/*.keras,**/*.joblib}"
+    },
+    "api/bootstrap.py": {
+      "includeFiles": "data/**",
       "excludeFiles": "{.venv/**,venv/**,env/**,instance/**,work/**,firmware/**,**/*.pt,**/*.pth,**/*.keras,**/*.joblib}"
     }
   },
   "routes": [
+    {
+      "src": "/api/internal/bootstrap-catalog",
+      "dest": "api/bootstrap.py"
+    },
     {
       "src": "/(.*)",
       "dest": "api/index.py"
@@ -17,5 +25,3 @@
     "PYTHONUNBUFFERED": "1"
   }
 }
-
-
